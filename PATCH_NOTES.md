@@ -1,21 +1,28 @@
-# Couple Play – Patch
+# Couple Play – Priority Patch + Result Overlay
 
-## Changes
+Patch-only archive. Extract at the repository root and overwrite matching files.
 
-1. **Server-side config validation**
-   - `room:updateConfig`, `caro:start`, `quickEyes:start`, and rematch config payloads now validate object shape, allowed keys, enum values, integer ranges, and grid capacity before applying state changes.
-   - Invalid or unknown config fields are rejected without mutating the room.
-2. **Clock synchronization**
-   - All `room:state` broadcasts go through `emitRoomState`, which refreshes `serverNow` immediately before broadcasting active Caro/Quick Eyes state.
-3. **Rematch authorization/state**
-   - Caro and Quick Eyes rematches require the requesting player to be host, two players to be present, and the room to be `finished`.
-   - Initial `:start` events are accepted only while the room is `waiting`.
-   - Caro result-screen rematch and board-size controls are shown only to the host.
-4. **Production start dependency**
-   - `tsx` moved from `devDependencies` to `dependencies` in `package.json` and the Bun lockfile.
+## Included fixes
+
+1. **Server-side config validation and whitelisting**
+   - Validates allowed keys and values for room, Caro, and Quick Eyes configuration.
+   - Rejects invalid payloads before mutating room state.
+   - Validates config supplied to game start and rematch handlers.
+2. **Server clock synchronization**
+   - Centralizes `room:state` broadcasts through `emitRoomState()` and refreshes `serverNow` immediately before each broadcast.
+3. **Rematch authorization and state checks**
+   - Caro and Quick Eyes rematch require the host, two players, and `room.status === 'finished'`.
+   - Initial game start requires host, two players, and `room.status === 'waiting'`.
+   - Result-screen rematch and Caro board-size controls are hidden from guests; Quick Eyes rematch is also host-only in the UI.
+4. **Production dependency**
+   - Moves `tsx` from `devDependencies` to `dependencies` and updates `bun.lock`.
+5. **Result popup layout**
+   - Caro and Quick Eyes result panels now render as a fixed, centered overlay (`position: fixed`) above the game.
+   - The overlay does not take up document flow space, so the board and play area do not shift downward when a match ends.
 
 ## Files
 
+- `PATCH_NOTES.md`
 - `package.json`
 - `bun.lock`
 - `server/rooms/roomManager.ts`
@@ -25,7 +32,10 @@
 - `server/sockets/planeShooter.socket.ts`
 - `server/sockets/socketUtils.ts` (new)
 - `src/games/Caro/CaroGame.tsx`
+- `src/games/QuickEyes/QuickEyesGame.tsx`
 
-## Validation
+## Validation notes
 
-TypeScript/TSX transpile syntax checks passed for all modified source files. A full `tsc --noEmit` check could not run because this uploaded project has no installed `node_modules` (`vite/client` type definitions are missing). Install dependencies and run `npm install` / `bun install`, then `npm run lint` and a production deploy build in CI.
+- The patch was compared against the uploaded `Couple-Play.zip` source.
+- TypeScript transpile/syntax checks are run on all modified TS/TSX files.
+- A full dependency-backed typecheck/build was not run in this environment because the uploaded project does not include `node_modules`.
