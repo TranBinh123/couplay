@@ -1,5 +1,6 @@
 import { DEFAULT_ROOM_CONFIG, RECONNECT_GRACE_MS } from '../../shared/constants';
-import type { GameType, Player, Room, RoomConfig } from '../../shared/types';
+import type { CaroConfig, GameType, Player, QuickEyesConfig, Room, RoomConfig } from '../../shared/types';
+import { CARO_SIZES, CARO_TURN_OPTIONS, QUICK_EYES_GRID_SIZES, QUICK_EYES_TIME_OPTIONS } from '../../shared/constants';
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -114,19 +115,38 @@ class RoomManager {
     return { ok: true, room, reconnected: false };
   }
 
-  public updateRoomConfig(room: Room, partial: Partial<RoomConfig>): Room {
-    if (partial.selectedGame) {
-      room.config.selectedGame = partial.selectedGame;
-    }
-    if (partial.caro) {
-      room.config.caro = { ...room.config.caro, ...partial.caro };
-    }
-    if (partial.quickEyes) {
-      const merged = { ...room.config.quickEyes, ...partial.quickEyes };
-      const maxCells = merged.gridSize * merged.gridSize;
-      merged.targetCount = Math.max(1, Math.min(merged.targetCount, maxCells));
-      room.config.quickEyes = merged;
-    }
+  private hasOnlyKeys(value: unknown, allowed: readonly string[]): value is Record<string, unknown> {
+    return !!value && typeof value === 'object' && !Array.isArray(value) &&
+      Object.keys(value).every((key) => allowed.includes(key));
+  }
+
+  public isValidCaroConfig(value: unknown): value is Partial<CaroConfig> {
+    if (!this.hasOnlyKeys(value, ['size', 'turnSeconds'])) return false;
+    return (value.size === undefined || CARO_SIZES.includes(value.size as CaroConfig['size'])) &&
+      (value.turnSeconds === undefined || CARO_TURN_OPTIONS.includes(value.turnSeconds as CaroConfig['turnSeconds']));
+  }
+
+  public isValidQuickEyesConfig(value: unknown, currentGridSize = 5): value is Partial<QuickEyesConfig> {
+    if (!this.hasOnlyKeys(value, ['gridSize', 'targetCount', 'timeLimitSec', 'penaltyMode', 'order', 'hiddenMode'])) return false;
+    const gridSize = value.gridSize ?? currentGridSize;
+    const targetCount = value.targetCount;
+    return (value.gridSize === undefined || QUICK_EYES_GRID_SIZES.includes(value.gridSize as QuickEyesConfig['gridSize'])) &&
+      (targetCount === undefined || (Number.isInteger(targetCount as number) && (targetCount as number) >= 1 && (targetCount as number) <= (gridSize as number) ** 2)) &&
+      (value.timeLimitSec === undefined || QUICK_EYES_TIME_OPTIONS.includes(value.timeLimitSec as QuickEyesConfig['timeLimitSec'])) &&
+      (value.penaltyMode === undefined || ['none', 'plus1s', 'shake'].includes(String(value.penaltyMode))) &&
+      (value.order === undefined || ['asc', 'desc'].includes(String(value.order))) &&
+      (value.hiddenMode === undefined || typeof value.hiddenMode === 'boolean');
+  }
+
+  public updateRoomConfig(room: Room, input: unknown): Room | null {
+    if (!this.hasOnlyKeys(input, ['selectedGame', 'caro', 'quickEyes'])) return null;
+    const partial = input as Partial<RoomConfig>;
+    if (partial.selectedGame !== undefined && !['caro', 'quickEyes', 'planeShooter'].includes(partial.selectedGame)) return null;
+    if (partial.caro !== undefined && !this.isValidCaroConfig(partial.caro)) return null;
+    if (partial.quickEyes !== undefined && !this.isValidQuickEyesConfig(partial.quickEyes, room.config.quickEyes.gridSize)) return null;
+    if (partial.selectedGame !== undefined) room.config.selectedGame = partial.selectedGame;
+    if (partial.caro) room.config.caro = { ...room.config.caro, ...partial.caro };
+    if (partial.quickEyes) room.config.quickEyes = { ...room.config.quickEyes, ...partial.quickEyes };
     return room;
   }
 
@@ -254,10 +274,8 @@ class RoomManager {
   public clearGameTimers(code: string): void {
     const set = this.gameTimers.get(code);
     if (!set) return;
-    for (const timer of set) {
-      clearTimeout(timer);
-    }
-    set.clear();
+    for (const timer of set) clearTimeout(timer);
+    this.gameTimers.delete(code);
   }
 }
 
