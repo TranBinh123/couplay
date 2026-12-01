@@ -36,6 +36,7 @@ export const QuickEyesGame: React.FC<QuickEyesGameProps> = ({ room, quickEyes })
   const prevTargetRevealRef = useRef<number | null>(null);
 
   const me = room.players.find((p) => p.id === playerId);
+  const isHost = me?.role === 'host';
   const partner = room.players.find((p) => p.id !== playerId);
 
   const myProgress = me ? quickEyes.progressByPlayerId[me.id] : undefined;
@@ -262,44 +263,53 @@ export const QuickEyesGame: React.FC<QuickEyesGameProps> = ({ room, quickEyes })
         </div>
       )}
 
-      {/* Finished Summary Card */}
+      {/* Finish overlay: floats above the game without shifting the play area */}
       {quickEyes.phase === 'finished' && (
-        <div className="mb-4 rounded-2xl border border-[#111217]/15 bg-white p-5 text-center shadow-sm">
-          <div className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-[#EF223C]/10 text-[#EF223C]">
-            <Trophy className="h-6 w-6" />
-          </div>
-          <h3 className="text-lg font-extrabold text-[#111217]">
-            {quickEyes.winner === 'draw'
-              ? t.qeDraw
-              : quickEyes.endReason === 'timeout'
-              ? quickEyes.winner === playerId
-                ? t.qeTimeoutWinYou
-                : t.qeTimeoutWinPartner
-              : quickEyes.winner === playerId
-              ? t.qeWinYou
-              : t.qeWinPartner}
-          </h3>
-          <p className="mt-1 font-mono text-xs text-[#111217]/70 tabular-nums">
-            {me?.name}: {myProgress?.completedCount ?? 0}/{targetCount} ·{' '}
-            {partner?.name}: {partnerProgress?.completedCount ?? 0}/{targetCount}
-          </p>
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#111217]/55 px-4 py-6 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t.finished}
+        >
+          <div className="w-full max-w-md rounded-2xl border border-white/70 bg-white p-6 text-center shadow-2xl">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#EF223C]/10 text-[#EF223C]">
+              <Trophy className="h-6 w-6" />
+            </div>
+            <h3 className="text-lg font-extrabold text-[#111217]">
+              {quickEyes.winner === 'draw'
+                ? t.qeDraw
+                : quickEyes.endReason === 'timeout'
+                ? quickEyes.winner === playerId
+                  ? t.qeTimeoutWinYou
+                  : t.qeTimeoutWinPartner
+                : quickEyes.winner === playerId
+                ? t.qeWinYou
+                : t.qeWinPartner}
+            </h3>
+            <p className="mt-1 font-mono text-xs text-[#111217]/70 tabular-nums">
+              {me?.name}: {myProgress?.completedCount ?? 0}/{targetCount} ·{' '}
+              {partner?.name}: {partnerProgress?.completedCount ?? 0}/{targetCount}
+            </p>
 
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => rematchQuickEyes()}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#EF223C] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#d41c34] cursor-pointer"
-            >
-              <RotateCcw className="h-4 w-4" />
-              <span>{t.playAgain}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => backToHub('quickEyes')}
-              className="rounded-xl bg-[#DFE5EB] px-4 py-2.5 text-sm font-semibold text-[#111217] transition-colors hover:bg-[#cfd8e1] cursor-pointer"
-            >
-              {t.backToHub}
-            </button>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+              {isHost && (
+                <button
+                  type="button"
+                  onClick={() => rematchQuickEyes()}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#EF223C] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#d41c34] cursor-pointer"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                  <span>{t.playAgain}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => backToHub('quickEyes')}
+                className="rounded-xl bg-[#DFE5EB] px-4 py-2.5 text-sm font-semibold text-[#111217] transition-colors hover:bg-[#cfd8e1] cursor-pointer"
+              >
+                {t.backToHub}
+              </button>
+            </div>
           </div>
         </div>
       )}
