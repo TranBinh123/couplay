@@ -1,0 +1,144 @@
+export type Language = 'vi' | 'en';
+
+export type GameType = 'caro' | 'quickEyes' | 'planeShooter';
+
+export type RoomStatus = 'waiting' | 'playing' | 'finished';
+
+export type PlayerRole = 'host' | 'guest';
+
+export interface Player {
+  id: string;
+  socketId: string;
+  name: string;
+  role: PlayerRole;
+  connected: boolean;
+  score: number;
+  disconnectedAt: number | null;
+}
+
+// ==========================================
+// Game 1: Caro (Blocked-2-Ends / Gomoku)
+// ==========================================
+export type CaroSize = 3 | 5 | 10 | 15;
+export type CaroSymbol = 'X' | 'O';
+export type CaroCell = CaroSymbol | null;
+
+export interface CaroConfig {
+  size: CaroSize;
+  turnSeconds: 15 | 20 | 30 | 45;
+}
+
+export interface CaroCoord {
+  row: number;
+  col: number;
+}
+
+export interface CaroState {
+  config: CaroConfig;
+  winLength: number;
+  blockedBothEndsRule: boolean;
+  board: CaroCell[];
+  currentTurn: CaroSymbol;
+  /** Maps playerId -> 'X' or 'O'. First player ('X') alternates each round. */
+  symbolsByPlayerId: Record<string, CaroSymbol>;
+  /** Timestamp (ms, server clock) when the current turn expires */
+  turnDeadline: number;
+  serverNow: number;
+  lastMove: CaroCoord | null;
+  moveCount: number;
+  winningLine: CaroCoord[] | null;
+  /** True if the last move formed >= N in a row, but ALL N-windows were blocked at both ends */
+  blockedLineNotice: {
+    playerId: string;
+    symbol: CaroSymbol;
+    length: number;
+    timestamp: number;
+  } | null;
+  /** Winner playerId, 'draw', or null if ongoing */
+  winner: string | 'draw' | null;
+  winReason: 'line' | 'draw' | 'forfeit' | null;
+  /** Count of consecutive timeouts per symbol, optional UX context */
+  lastTimeoutSymbol: CaroSymbol | null;
+}
+
+// ==========================================
+// Game 2: QuickEyes (Seeded Number Race)
+// ==========================================
+export type QuickEyesGridSize = 3 | 4 | 5 | 6;
+export type QuickEyesTimeLimit = 0 | 30 | 60 | 90; // 0 = unlimited
+export type QuickEyesPenaltyMode = 'none' | 'plus1s' | 'shake';
+export type QuickEyesOrder = 'asc' | 'desc';
+
+export interface QuickEyesConfig {
+  gridSize: QuickEyesGridSize;
+  targetCount: number; // <= gridSize * gridSize
+  timeLimitSec: QuickEyesTimeLimit;
+  penaltyMode: QuickEyesPenaltyMode;
+  order: QuickEyesOrder;
+  hiddenMode: boolean;
+}
+
+export interface QuickEyesPlayerProgress {
+  completedCount: number; // how many numbers clicked correctly so far
+  nextTarget: number | null; // next expected number, null if finished
+  mistakes: number;
+  penaltySeconds: number;
+  finishedAt: number | null; // server timestamp when player tapped final number
+  effectiveDurationMs: number | null; // elapsed + penaltySeconds * 1000
+}
+
+export interface QuickEyesState {
+  config: QuickEyesConfig;
+  seed: number;
+  /** Length = gridSize * gridSize. Values 1..targetCount, and null for empty filler cells if targetCount < capacity */
+  cells: (number | null)[];
+  phase: 'countdown' | 'playing' | 'finished';
+  /** Server timestamps (ms) */
+  serverNow: number;
+  goAt: number;
+  endAt: number | null; // null if timeLimitSec === 0
+  progressByPlayerId: Record<string, QuickEyesPlayerProgress>;
+  winner: string | 'draw' | null;
+  endReason: 'completed' | 'timeout' | 'forfeit' | null;
+}
+
+// ==========================================
+// Game 3: PlaneShooter (Modular Stub)
+// ==========================================
+export interface PlaneShooterState {
+  phase: 'comingSoon';
+}
+
+export type ActiveGameState =
+  | { type: 'caro'; data: CaroState }
+  | { type: 'quickEyes'; data: QuickEyesState }
+  | { type: 'planeShooter'; data: PlaneShooterState };
+
+// ==========================================
+// Room & Reactions
+// ==========================================
+export interface RoomConfig {
+  selectedGame: GameType;
+  caro: CaroConfig;
+  quickEyes: QuickEyesConfig;
+}
+
+export interface Room {
+  code: string;
+  players: Player[];
+  status: RoomStatus;
+  config: RoomConfig;
+  /** Index into players array (or role) tracking who goes first in Caro next */
+  caroFirstRole: PlayerRole;
+  game: ActiveGameState | null;
+  createdAt: number;
+}
+
+export interface EmojiReactionEvent {
+  id: string;
+  roomCode: string;
+  playerId: string;
+  playerName: string;
+  emoji: string;
+  timestamp: number;
+}

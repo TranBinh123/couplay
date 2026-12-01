@@ -1,0 +1,418 @@
+import { AlertCircle, ArrowLeft, Eye, EyeOff, Lock, RotateCcw, Timer, Trophy } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import type { QuickEyesState, Room } from '../../../shared/types';
+import { useLanguage } from '../../context/LanguageContext';
+import { useSocket } from '../../context/SocketContext';
+import { soundFx } from '../../utils/soundFx';
+
+interface QuickEyesGameProps {
+  room: Room;
+  quickEyes: QuickEyesState;
+}
+
+export const QuickEyesGame: React.FC<QuickEyesGameProps> = ({ room, quickEyes }) => {
+  const { t } = useLanguage();
+  const {
+    playerId,
+    clockOffsetMs,
+    lastMistake,
+    tapQuickEyes,
+    rematchQuickEyes,
+    backToHub,
+  } = useSocket();
+
+  const [countdownNum, setCountdownNum] = useState<number>(3);
+  const [showGoBanner, setShowGoBanner] = useState<boolean>(false);
+  const [timeRemainingSec, setTimeRemainingSec] = useState<number | null>(null);
+  const [isShaking, setIsShaking] = useState<boolean>(false);
+  const [wrongValueFlash, setWrongValueFlash] = useState<number | null>(null);
+  const [isLockedOut, setIsLockedOut] = useState<boolean>(false);
+  const [hiddenRevealActive, setHiddenRevealActive] = useState<boolean>(false);
+
+  const lastCountdownBeepRef = useRef<number | null>(null);
+  const prevMistakeTsRef = useRef<number>(0);
+  const prevCompletedRef = useRef<number>(0);
+  const prevWinnerRef = useRef<string | null>(quickEyes.winner);
+  const prevTargetRevealRef = useRef<number | null>(null);
+
+  const me = room.players.find((p) => p.id === playerId);
+  const partner = room.players.find((p) => p.id !== playerId);
+
+  const myProgress = me ? quickEyes.progressByPlayerId[me.id] : undefined;
+  const partnerProgress = partner ? quickEyes.progressByPlayerId[partner.id] : undefined;
+
+  const targetCount = quickEyes.config.targetCount;
+  const gridSize = quickEyes.config.gridSize;
+
+  // Synchronized 3-2-1-GO & time-limit clock using server timestamp offset
+  useEffect(() => {
+    const tick = () => {
+      const serverNow = Date.now() + clockOffsetMs;
+
+      if (quickEyes.phase === 'countdown' || serverNow < quickEyes.goAt) {
+        const msToGo = Math.max(0, quickEyes.goAt - serverNow);
+        const sec = Math.min(3, Math.max(1, Math.ceil(msToGo / 1000)));
+        setCountdownNum(sec);
+        if (lastCountdownBeepRef.current !== sec) {
+          lastCountdownBeepRef.current = sec;
+          soundFx.playCountdownTick(false);
+        }
+      } else if (lastCountdownBeepRef.current !== 0 && quickEyes.phase === 'playing') {
+        lastCountdownBeepRef.current = 0;
+        soundFx.playCountdownTick(true);
+        setShowGoBanner(true);
+        setTimeout(() => setShowGoBanner(false), 650);
+      }
+
+      if (quickEyes.endAt !== null && quickEyes.phase !== 'finished') {
+        const rem = Math.max(0, Math.ceil((quickEyes.endAt - serverNow) / 1000));
+        setTimeRemainingSec(rem);
+      } else if (quickEyes.endAt === null) {
+        setTimeRemainingSec(null);
+      } else {
+        setTimeRemainingSec(0);
+      }
+    };
+
+    tick();
+    const id = setInterval(tick, 100);
+    return () => clearInterval(id);
+  }, [quickEyes.phase, quickEyes.goAt, quickEyes.endAt, clockOffsetMs]);
+
+  // Reset sound refs when a new seed starts
+  useEffect(() => {
+    lastCountdownBeepRef.current = null;
+    prevCompletedRef.current = 0;
+    prevTargetRevealRef.current = null;
+  }, [quickEyes.seed]);
+
+  // Ascending musical note on correct tap
+  useEffect(() => {
+    if (!myProgress) return;
+    if (myProgress.completedCount > prevCompletedRef.current) {
+      soundFx.playAscendingNote(myProgress.completedCount - 1, targetCount);
+    }
+    prevCompletedRef.current = myProgress.completedCount;
+  }, [myProgress?.completedCount, targetCount]);
+
+  // Win fanfare
+  useEffect(() => {
+    if (quickEyes.winner && prevWinnerRef.current === null && quickEyes.winner !== 'draw') {
+      soundFx.playWinFanfare();
+    }
+    prevWinnerRef.current = quickEyes.winner;
+  }, [quickEyes.winner]);
+
+  // Hidden Numbers Mode: reveal ONLY the next target number for 1 second whenever target changes in 'playing' phase
+  useEffect(() => {
+    if (
+      !quickEyes.config.hiddenMode ||
+      quickEyes.phase !== 'playing' ||
+      !myProgress?.nextTarget
+    ) {
+      setHiddenRevealActive(false);
+      return;
+    }
+
+    if (prevTargetRevealRef.current !== myProgress.nextTarget) {
+      prevTargetRevealRef.current = myProgress.nextTarget;
+      setHiddenRevealActive(true);
+      const timer = setTimeout(() => {
+        setHiddenRevealActive(false);
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [quickEyes.config.hiddenMode, quickEyes.phase, myProgress?.nextTarget]);
+
+  // Handle mistake shake & 1s lockout penalty
+  useEffect(() => {
+    if (!lastMistake || lastMistake.timestamp <= prevMistakeTsRef.current) return;
+    prevMistakeTsRef.current = lastMistake.timestamp;
+
+    if (lastMistake.penaltyMode !== 'none') {
+      setIsShaking(true);
+      setWrongValueFlash(lastMistake.value);
+      setTimeout(() => {
+        setIsShaking(false);
+        setWrongValueFlash(null);
+      }, 360);
+    }
+
+    if (lastMistake.penaltyMode === 'plus1s' && lastMistake.lockDurationMs > 0) {
+      setIsLockedOut(true);
+      const tId = setTimeout(() => setIsLockedOut(false), lastMistake.lockDurationMs);
+      return () => clearTimeout(tId);
+    }
+  }, [lastMistake]);
+
+  const isCellCompleted = (val: number): boolean => {
+    if (!myProgress) return false;
+    if (myProgress.nextTarget === null) return true;
+    return quickEyes.config.order === 'asc'
+      ? val < myProgress.nextTarget
+      : val > myProgress.nextTarget;
+  };
+
+  const myPct = myProgress ? Math.round((myProgress.completedCount / targetCount) * 100) : 0;
+  const partnerPct = partnerProgress
+    ? Math.round((partnerProgress.completedCount / targetCount) * 100)
+    : 0;
+
+  const partnerRemaining = partnerProgress
+    ? targetCount - partnerProgress.completedCount
+    : targetCount;
+  const showPartnerAlmostDone =
+    quickEyes.phase === 'playing' && partnerRemaining > 0 && partnerRemaining <= 3;
+
+  const canTapGrid =
+    quickEyes.phase === 'playing' && !isLockedOut && myProgress?.finishedAt === null;
+
+  return (
+    <div className="mx-auto max-w-4xl px-4 pb-24 pt-4 sm:px-6">
+      {/* Top Action Strip */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={() => backToHub('quickEyes')}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#111217]/15 bg-white px-3 py-2 text-xs font-semibold text-[#111217] transition-colors hover:border-[#111217]/40 cursor-pointer"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span>{t.backToHub}</span>
+        </button>
+
+        <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#111217]/75">
+          <span>
+            {gridSize}×{gridSize}
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            {targetCount}{' '}
+            {quickEyes.config.order === 'asc' ? '1→N' : 'N→1'}
+          </span>
+          {quickEyes.config.hiddenMode && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span className="inline-flex items-center gap-1 font-semibold text-[#EF223C]">
+                <EyeOff className="h-3.5 w-3.5" />
+                {t.qeHiddenMode}
+              </span>
+            </>
+          )}
+        </div>
+
+        {/* Shared Server Countdown Clock */}
+        <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#111217]/15 bg-white px-3 py-1.5 font-mono text-sm font-bold tabular-nums text-[#111217]">
+          <Timer className="h-4 w-4 text-[#EF223C]" />
+          <span>
+            {timeRemainingSec === null ? t.qeUnlimited : `${timeRemainingSec}s`}
+          </span>
+        </div>
+      </div>
+
+      {/* Dual Real-time Progress HUD */}
+      <div className="mb-4 rounded-2xl border border-[#111217]/12 bg-white p-4 space-y-3">
+        {/* You */}
+        <div>
+          <div className="mb-1 flex items-center justify-between text-xs font-semibold">
+            <span className="text-[#111217]">
+              {me?.name || t.you} ({t.you})
+            </span>
+            <span className="font-mono tabular-nums text-[#EF223C]">
+              {myProgress?.completedCount ?? 0}/{targetCount} · {t.qeMistakes}:{' '}
+              {myProgress?.mistakes ?? 0}
+              {quickEyes.config.penaltyMode === 'plus1s' &&
+                ` · +${myProgress?.penaltySeconds ?? 0}s`}
+            </span>
+          </div>
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#DFE5EB]">
+            <div
+              className="h-full bg-[#EF223C] transition-all duration-150"
+              style={{ width: `${myPct}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Partner */}
+        <div>
+          <div className="mb-1 flex items-center justify-between text-xs font-semibold">
+            <span className="text-[#111217]/80">
+              {partner?.name || t.partner}
+            </span>
+            <span className="font-mono tabular-nums text-[#111217]/80">
+              {partnerProgress?.completedCount ?? 0}/{targetCount}
+              {partnerProgress?.nextTarget !== null && partnerProgress?.nextTarget !== undefined
+                ? ` · ${t.qeFindLabel} ${partnerProgress.nextTarget}`
+                : ''}
+            </span>
+          </div>
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#DFE5EB]">
+            <div
+              className="h-full bg-[#111217] transition-all duration-150"
+              style={{ width: `${partnerPct}%` }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Partner Almost Done Alert */}
+      {showPartnerAlmostDone && (
+        <div className="mb-4 flex items-center justify-center gap-2 rounded-xl border border-[#EF223C]/40 bg-white px-4 py-2 text-xs font-bold text-[#EF223C] animate-pulse">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <span>{t.qeOpponentAlmostDone}</span>
+        </div>
+      )}
+
+      {/* Finished Summary Card */}
+      {quickEyes.phase === 'finished' && (
+        <div className="mb-4 rounded-2xl border border-[#111217]/15 bg-white p-5 text-center shadow-sm">
+          <div className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-[#EF223C]/10 text-[#EF223C]">
+            <Trophy className="h-6 w-6" />
+          </div>
+          <h3 className="text-lg font-extrabold text-[#111217]">
+            {quickEyes.winner === 'draw'
+              ? t.qeDraw
+              : quickEyes.endReason === 'timeout'
+              ? quickEyes.winner === playerId
+                ? t.qeTimeoutWinYou
+                : t.qeTimeoutWinPartner
+              : quickEyes.winner === playerId
+              ? t.qeWinYou
+              : t.qeWinPartner}
+          </h3>
+          <p className="mt-1 font-mono text-xs text-[#111217]/70 tabular-nums">
+            {me?.name}: {myProgress?.completedCount ?? 0}/{targetCount} ·{' '}
+            {partner?.name}: {partnerProgress?.completedCount ?? 0}/{targetCount}
+          </p>
+
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => rematchQuickEyes()}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#EF223C] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#d41c34] cursor-pointer"
+            >
+              <RotateCcw className="h-4 w-4" />
+              <span>{t.playAgain}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => backToHub('quickEyes')}
+              className="rounded-xl bg-[#DFE5EB] px-4 py-2.5 text-sm font-semibold text-[#111217] transition-colors hover:bg-[#cfd8e1] cursor-pointer"
+            >
+              {t.backToHub}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Number Grid Arena */}
+      <div className="flex flex-col items-center">
+        <div
+          className={`relative w-full max-w-[460px] rounded-2xl border border-[#111217]/15 bg-white p-3 shadow-sm ${
+            isShaking ? 'animate-board-shake' : ''
+          }`}
+        >
+          {/* Countdown 3-2-1-GO Overlay */}
+          {quickEyes.phase === 'countdown' && (
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center rounded-2xl bg-[#111217]/88 text-white backdrop-blur-xs">
+              <span className="text-xs font-semibold uppercase tracking-widest text-[#DFE5EB]/80">
+                {t.qeCountdownReady}
+              </span>
+              <span className="mt-2 font-mono text-7xl font-extrabold text-[#EF223C] tabular-nums">
+                {countdownNum}
+              </span>
+            </div>
+          )}
+
+          {showGoBanner && quickEyes.phase === 'playing' && (
+            <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+              <span className="rounded-xl bg-[#EF223C] px-6 py-2 font-mono text-3xl font-extrabold text-white shadow-lg">
+                {t.qeGo}
+              </span>
+            </div>
+          )}
+
+          {/* 1s Penalty Lock Overlay */}
+          {isLockedOut && quickEyes.phase === 'playing' && (
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center rounded-2xl bg-[#EF223C]/18 backdrop-blur-[1px]">
+              <div className="flex items-center gap-2 rounded-xl bg-[#111217] px-4 py-2 text-xs font-bold text-white shadow-md">
+                <Lock className="h-4 w-4 text-[#EF223C]" />
+                <span>{t.qeLockedLabel}</span>
+              </div>
+            </div>
+          )}
+
+          <div
+            className="grid aspect-square w-full gap-2"
+            style={{
+              gridTemplateColumns: `repeat(${gridSize}, minmax(0, 1fr))`,
+            }}
+          >
+            {quickEyes.cells.map((value, idx) => {
+              if (value === null) {
+                return (
+                  <div
+                    key={idx}
+                    className="rounded-xl border border-dashed border-[#111217]/10 bg-[#DFE5EB]/30"
+                  />
+                );
+              }
+
+              const completed = isCellCompleted(value);
+              const isFlashingWrong = wrongValueFlash === value;
+              const isHiddenMasked =
+                quickEyes.config.hiddenMode &&
+                quickEyes.phase === 'playing' &&
+                !completed &&
+                !(hiddenRevealActive && myProgress?.nextTarget === value);
+
+              const fontClass =
+                gridSize <= 4
+                  ? 'text-2xl sm:text-3xl'
+                  : gridSize === 5
+                  ? 'text-xl sm:text-2xl'
+                  : 'text-base sm:text-xl';
+
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  disabled={!canTapGrid || completed}
+                  onClick={() => {
+                    if (canTapGrid && !completed) {
+                      tapQuickEyes(value);
+                    }
+                  }}
+                  className={`flex items-center justify-center rounded-xl border font-mono font-bold tabular-nums transition-transform duration-100 select-none ${fontClass} ${
+                    isFlashingWrong
+                      ? 'border-[#EF223C] bg-[#EF223C] text-white'
+                      : completed
+                      ? 'border-[#111217]/8 bg-[#DFE5EB]/70 text-[#111217]/28 scale-95 cursor-default'
+                      : 'border-[#111217]/15 bg-white text-[#111217] shadow-2xs hover:border-[#EF223C] hover:bg-[#DFE5EB]/30 active:scale-95 cursor-pointer'
+                  }`}
+                >
+                  {isHiddenMasked ? '?' : value}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Immediate Target Indicator directly below grid */}
+        <div className="mt-4 flex items-center gap-3 rounded-xl border border-[#111217]/15 bg-white px-6 py-3 shadow-xs">
+          <span className="text-sm font-semibold text-[#111217]/75">
+            {t.qeFindLabel}
+          </span>
+          <span className="font-mono text-2xl font-extrabold tabular-nums text-[#EF223C]">
+            {myProgress?.nextTarget ?? '✓'}
+          </span>
+          {quickEyes.config.hiddenMode && hiddenRevealActive && (
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-[#111217]/60">
+              <Eye className="h-3.5 w-3.5 text-[#EF223C]" />
+              <span>{t.qeHiddenRevealBtn}</span>
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

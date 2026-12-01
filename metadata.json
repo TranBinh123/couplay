@@ -1,0 +1,6 @@
+{
+  "name": "Couplay — Couple Minigames",
+  "description": "Real-time two-player couple minigame arena featuring Caro (Blocked-2-Ends), QuickEyes number race, and live emoji reactions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
