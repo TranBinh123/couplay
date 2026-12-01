@@ -18,6 +18,7 @@ interface CaroGameProps {
 export const CaroGame: React.FC<CaroGameProps> = ({ room, caro }) => {
   const { t } = useLanguage();
   const { playerId, clockOffsetMs, makeCaroMove, rematchCaro, backToHub } = useSocket();
+  const isHost = room.players.some((player) => player.id === playerId && player.role === 'host');
 
   const [hoverCoord, setHoverCoord] = useState<CaroCoord | null>(null);
   const [secondsLeft, setSecondsLeft] = useState<number>(caro.config.turnSeconds);
@@ -297,7 +298,7 @@ export const CaroGame: React.FC<CaroGameProps> = ({ room, caro }) => {
           <p className="mt-1 text-xs text-[#111217]/65">{t.caroFirstNote}</p>
 
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
-            <button
+            {isHost && <button
               type="button"
               onClick={() => {
                 setShowSizePicker(false);
@@ -307,15 +308,15 @@ export const CaroGame: React.FC<CaroGameProps> = ({ room, caro }) => {
             >
               <RotateCcw className="h-4 w-4" />
               <span>{t.playAgain}</span>
-            </button>
+            </button>}
 
-            <button
+            {isHost && <button
               type="button"
               onClick={() => setShowSizePicker((v) => !v)}
               className="rounded-xl border border-[#111217]/20 bg-white px-4 py-2.5 text-sm font-semibold text-[#111217] transition-colors hover:border-[#111217] cursor-pointer"
             >
               {t.caroChangeSize}
-            </button>
+            </button>}
 
             <button
               type="button"
@@ -326,7 +327,7 @@ export const CaroGame: React.FC<CaroGameProps> = ({ room, caro }) => {
             </button>
           </div>
 
-          {showSizePicker && (
+          {isHost && showSizePicker && (
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2 border-t border-[#111217]/10 pt-3">
               {CARO_SIZES.map((sz: CaroSize) => (
                 <button
