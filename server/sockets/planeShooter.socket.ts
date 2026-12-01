@@ -1,5 +1,6 @@
 import type { Server, Socket } from 'socket.io';
 import { roomManager } from '../rooms/roomManager';
+import { emitRoomState } from './socketUtils';
 
 /**
  * Modular socket handler stub for Game 3: Plane Shooter.
@@ -23,6 +24,6 @@ export function registerPlaneShooterSocket(io: Server, socket: Socket): void {
       data: { phase: 'comingSoon' },
     };
 
-    io.to(room.code).emit('room:state', room);
+    emitRoomState(io, room);
   });
 }

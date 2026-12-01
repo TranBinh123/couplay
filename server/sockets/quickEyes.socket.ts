@@ -10,6 +10,7 @@ import type {
   Room,
 } from '../../shared/types';
 import { roomManager } from '../rooms/roomManager';
+import { emitRoomState } from './socketUtils';
 
 const COUNTDOWN_MS = 3200;
 const PLUS_ONE_LOCK_MS = 950;
@@ -50,7 +51,7 @@ function finalizeOnTimeout(io: Server, roomCode: string): void {
   }
 
   roomManager.clearGameTimers(roomCode);
-  io.to(roomCode).emit('room:state', room);
+  emitRoomState(io, room);
 }
 
 export function startQuickEyesMatch(
@@ -60,10 +61,9 @@ export function startQuickEyesMatch(
 ): void {
   if (room.players.length < 2) return;
 
-  if (nextConfig) {
-    roomManager.updateRoomConfig(room, {
-      quickEyes: { ...room.config.quickEyes, ...nextConfig },
-    });
+  if (nextConfig !== undefined) {
+    if (!roomManager.isValidQuickEyesConfig(nextConfig, room.config.quickEyes.gridSize)) return;
+    if (!roomManager.updateRoomConfig(room, { quickEyes: nextConfig })) return;
   }
 
   roomManager.clearGameTimers(room.code);
@@ -116,7 +116,7 @@ export function startQuickEyesMatch(
 
     currentRoom.game.data.phase = 'playing';
     currentRoom.game.data.serverNow = Date.now();
-    io.to(room.code).emit('room:state', currentRoom);
+    emitRoomState(io, currentRoom);
   }, COUNTDOWN_MS);
   roomManager.registerGameTimer(room.code, goTimer);
 
@@ -129,7 +129,7 @@ export function startQuickEyesMatch(
     roomManager.registerGameTimer(room.code, endTimer);
   }
 
-  io.to(room.code).emit('room:state', room);
+  emitRoomState(io, room);
 }
 
 export function registerQuickEyesSocket(io: Server, socket: Socket): void {
@@ -137,7 +137,8 @@ export function registerQuickEyesSocket(io: Server, socket: Socket): void {
     const room = roomManager.getRoomBySocket(socket.id);
     if (!room) return;
     const player = roomManager.getPlayerBySocket(room, socket.id);
-    if (!player || player.role !== 'host' || room.players.length < 2) return;
+    if (!player || player.role !== 'host' || room.players.length < 2 || room.status !== 'waiting') return;
+    if (payload?.config !== undefined && !roomManager.isValidQuickEyesConfig(payload.config, room.config.quickEyes.gridSize)) return;
 
     startQuickEyesMatch(io, room, payload?.config);
   });
@@ -200,7 +201,7 @@ export function registerQuickEyesSocket(io: Server, socket: Socket): void {
         roomManager.clearGameTimers(room.code);
       }
 
-      io.to(room.code).emit('room:state', room);
+      emitRoomState(io, room);
       return;
     }
 
@@ -220,12 +221,15 @@ export function registerQuickEyesSocket(io: Server, socket: Socket): void {
       penaltyMode: qe.config.penaltyMode,
       lockDurationMs: qe.config.penaltyMode === 'plus1s' ? 1000 : 0,
     });
-    io.to(room.code).emit('room:state', room);
+    emitRoomState(io, room);
   });
 
   socket.on('quickEyes:rematch', (payload?: { config?: Partial<QuickEyesConfig> }) => {
     const room = roomManager.getRoomBySocket(socket.id);
-    if (!room || room.players.length < 2) return;
+    if (!room || room.players.length < 2 || room.status !== 'finished') return;
+    const player = roomManager.getPlayerBySocket(room, socket.id);
+    if (!player || player.role !== 'host') return;
+    if (payload?.config !== undefined && !roomManager.isValidQuickEyesConfig(payload.config, room.config.quickEyes.gridSize)) return;
     startQuickEyesMatch(io, room, payload?.config);
   });
 }

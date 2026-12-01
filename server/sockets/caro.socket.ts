@@ -6,6 +6,7 @@ import {
 } from '../../shared/caroLogic';
 import type { CaroConfig, CaroState, CaroSymbol, Room } from '../../shared/types';
 import { roomManager } from '../rooms/roomManager';
+import { emitRoomState } from './socketUtils';
 
 function scheduleTurnTimer(io: Server, roomCode: string, turnSeconds: number): void {
   roomManager.clearGameTimers(roomCode);
@@ -25,7 +26,7 @@ function scheduleTurnTimer(io: Server, roomCode: string, turnSeconds: number): v
     caro.turnDeadline = caro.serverNow + caro.config.turnSeconds * 1000;
 
     scheduleTurnTimer(io, roomCode, caro.config.turnSeconds);
-    io.to(roomCode).emit('room:state', room);
+    emitRoomState(io, room);
   }, turnSeconds * 1000);
 
   roomManager.registerGameTimer(roomCode, timer);
@@ -34,8 +35,9 @@ function scheduleTurnTimer(io: Server, roomCode: string, turnSeconds: number): v
 export function startCaroMatch(io: Server, room: Room, nextConfig?: Partial<CaroConfig>): void {
   if (room.players.length < 2) return;
 
-  if (nextConfig) {
-    roomManager.updateRoomConfig(room, { caro: { ...room.config.caro, ...nextConfig } });
+  if (nextConfig !== undefined) {
+    if (!roomManager.isValidCaroConfig(nextConfig)) return;
+    if (!roomManager.updateRoomConfig(room, { caro: nextConfig })) return;
   }
 
   roomManager.clearGameTimers(room.code);
@@ -75,7 +77,7 @@ export function startCaroMatch(io: Server, room: Room, nextConfig?: Partial<Caro
   room.game = { type: 'caro', data: state };
 
   scheduleTurnTimer(io, room.code, config.turnSeconds);
-  io.to(room.code).emit('room:state', room);
+  emitRoomState(io, room);
 }
 
 export function registerCaroSocket(io: Server, socket: Socket): void {
@@ -83,7 +85,8 @@ export function registerCaroSocket(io: Server, socket: Socket): void {
     const room = roomManager.getRoomBySocket(socket.id);
     if (!room) return;
     const player = roomManager.getPlayerBySocket(room, socket.id);
-    if (!player || player.role !== 'host' || room.players.length < 2) return;
+    if (!player || player.role !== 'host' || room.players.length < 2 || room.status !== 'waiting') return;
+    if (payload?.config !== undefined && !roomManager.isValidCaroConfig(payload.config)) return;
 
     startCaroMatch(io, room, payload?.config);
   });
@@ -137,7 +140,7 @@ export function registerCaroSocket(io: Server, socket: Socket): void {
       // Swap starter for next round
       room.caroFirstRole = room.caroFirstRole === 'host' ? 'guest' : 'host';
       roomManager.clearGameTimers(room.code);
-      io.to(room.code).emit('room:state', room);
+      emitRoomState(io, room);
       return;
     }
 
@@ -147,7 +150,7 @@ export function registerCaroSocket(io: Server, socket: Socket): void {
       room.status = 'finished';
       room.caroFirstRole = room.caroFirstRole === 'host' ? 'guest' : 'host';
       roomManager.clearGameTimers(room.code);
-      io.to(room.code).emit('room:state', room);
+      emitRoomState(io, room);
       return;
     }
 
@@ -164,12 +167,15 @@ export function registerCaroSocket(io: Server, socket: Socket): void {
     caro.turnDeadline = now + caro.config.turnSeconds * 1000;
     scheduleTurnTimer(io, room.code, caro.config.turnSeconds);
 
-    io.to(room.code).emit('room:state', room);
+    emitRoomState(io, room);
   });
 
   socket.on('caro:rematch', (payload?: { config?: Partial<CaroConfig> }) => {
     const room = roomManager.getRoomBySocket(socket.id);
-    if (!room || room.players.length < 2) return;
+    if (!room || room.players.length < 2 || room.status !== 'finished') return;
+    const player = roomManager.getPlayerBySocket(room, socket.id);
+    if (!player || player.role !== 'host') return;
+    if (payload?.config !== undefined && !roomManager.isValidCaroConfig(payload.config)) return;
     startCaroMatch(io, room, payload?.config);
   });
 }

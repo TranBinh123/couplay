@@ -2,6 +2,7 @@ import type { Server, Socket } from 'socket.io';
 import { REACTION_EMOJIS } from '../../shared/constants';
 import type { EmojiReactionEvent, GameType, RoomConfig } from '../../shared/types';
 import { roomManager } from '../rooms/roomManager';
+import { emitRoomState } from './socketUtils';
 import { registerCaroSocket } from './caro.socket';
 import { registerPlaneShooterSocket } from './planeShooter.socket';
 import { registerQuickEyesSocket } from './quickEyes.socket';
@@ -28,7 +29,7 @@ export function registerSockets(io: Server): void {
         );
         socket.join(room.code);
         ack?.({ ok: true, room });
-        io.to(room.code).emit('room:state', room);
+        emitRoomState(io, room);
       }
     );
 
@@ -68,7 +69,7 @@ export function registerSockets(io: Server): void {
         }
 
         ack?.({ ok: true, room: result.room, reconnected: result.reconnected });
-        io.to(result.room.code).emit('room:state', result.room);
+        emitRoomState(io, result.room);
       }
     );
 
@@ -76,17 +77,17 @@ export function registerSockets(io: Server): void {
       const room = roomManager.getRoomBySocket(socket.id);
       if (!room) return;
       const player = roomManager.getPlayerBySocket(room, socket.id);
-      if (!player || player.role !== 'host') return;
+      if (!player || player.role !== 'host' || room.status !== 'waiting') return;
 
-      roomManager.updateRoomConfig(room, payload);
-      io.to(room.code).emit('room:state', room);
+      if (!roomManager.updateRoomConfig(room, payload)) return;
+      emitRoomState(io, room);
     });
 
     socket.on('room:backToHub', (payload?: { selectedGame?: GameType }) => {
       const room = roomManager.getRoomBySocket(socket.id);
       if (!room) return;
       roomManager.returnToWaiting(room, payload?.selectedGame);
-      io.to(room.code).emit('room:state', room);
+      emitRoomState(io, room);
     });
 
     socket.on('room:leave', () => {
@@ -97,7 +98,7 @@ export function registerSockets(io: Server): void {
         io.to(result.code).emit('room:partnerLeft', {
           playerName: result.leftPlayer.name,
         });
-        io.to(result.code).emit('room:state', result.room);
+        emitRoomState(io, result.room);
       }
     });
 
@@ -134,12 +135,12 @@ export function registerSockets(io: Server): void {
           io.to(updatedRoom.code).emit('room:partnerTimeoutLeft', {
             playerId: removedPlayerId,
           });
-          io.to(updatedRoom.code).emit('room:state', updatedRoom);
+          emitRoomState(io, updatedRoom);
         }
       });
 
       if (info) {
-        io.to(info.room.code).emit('room:state', info.room);
+        emitRoomState(io, info.room);
       }
     });
   });
