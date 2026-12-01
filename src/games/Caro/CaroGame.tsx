@@ -282,72 +282,83 @@ export const CaroGame: React.FC<CaroGameProps> = ({ room, caro }) => {
         </div>
       )}
 
-      {/* Result Banner on Finish */}
+      {/* Finish overlay: floats above the board without changing its layout */}
       {caro.winner !== null && (
-        <div className="mb-4 rounded-2xl border border-[#111217]/15 bg-white p-5 text-center shadow-sm">
-          <div className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-[#EF223C]/10 text-[#EF223C]">
-            <Trophy className="h-6 w-6" />
-          </div>
-          <h3 className="text-lg font-extrabold text-[#111217]">
-            {caro.winner === 'draw'
-              ? t.caroDraw
-              : caro.winner === playerId
-              ? t.caroWinYou
-              : t.caroWinPartner}
-          </h3>
-          <p className="mt-1 text-xs text-[#111217]/65">{t.caroFirstNote}</p>
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#111217]/55 px-4 py-6 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t.finished}
+        >
+          <div className="w-full max-w-md rounded-2xl border border-white/70 bg-white p-6 text-center shadow-2xl">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#EF223C]/10 text-[#EF223C]">
+              <Trophy className="h-6 w-6" />
+            </div>
+            <h3 className="text-lg font-extrabold text-[#111217]">
+              {caro.winner === 'draw'
+                ? t.caroDraw
+                : caro.winner === playerId
+                ? t.caroWinYou
+                : t.caroWinPartner}
+            </h3>
+            <p className="mt-1 text-xs text-[#111217]/65">{t.caroFirstNote}</p>
 
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
-            {isHost && <button
-              type="button"
-              onClick={() => {
-                setShowSizePicker(false);
-                rematchCaro();
-              }}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#EF223C] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#d41c34] cursor-pointer"
-            >
-              <RotateCcw className="h-4 w-4" />
-              <span>{t.playAgain}</span>
-            </button>}
-
-            {isHost && <button
-              type="button"
-              onClick={() => setShowSizePicker((v) => !v)}
-              className="rounded-xl border border-[#111217]/20 bg-white px-4 py-2.5 text-sm font-semibold text-[#111217] transition-colors hover:border-[#111217] cursor-pointer"
-            >
-              {t.caroChangeSize}
-            </button>}
-
-            <button
-              type="button"
-              onClick={() => backToHub('caro')}
-              className="rounded-xl bg-[#DFE5EB] px-4 py-2.5 text-sm font-semibold text-[#111217] transition-colors hover:bg-[#cfd8e1] cursor-pointer"
-            >
-              {t.backToHub}
-            </button>
-          </div>
-
-          {isHost && showSizePicker && (
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 border-t border-[#111217]/10 pt-3">
-              {CARO_SIZES.map((sz: CaroSize) => (
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+              {isHost && (
                 <button
-                  key={sz}
                   type="button"
                   onClick={() => {
                     setShowSizePicker(false);
-                    rematchCaro({ size: sz });
+                    rematchCaro();
                   }}
-                  className={`rounded-lg px-3.5 py-1.5 font-mono text-xs font-bold transition-colors cursor-pointer ${
-                    sz === size
-                      ? 'bg-[#111217] text-white'
-                      : 'border border-[#111217]/20 bg-white text-[#111217] hover:border-[#EF223C]'
-                  }`}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#EF223C] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#d41c34] cursor-pointer"
                 >
-                  {sz}×{sz}
+                  <RotateCcw className="h-4 w-4" />
+                  <span>{t.playAgain}</span>
                 </button>
-              ))}
+              )}
+
+              {isHost && (
+                <button
+                  type="button"
+                  onClick={() => setShowSizePicker((v) => !v)}
+                  className="rounded-xl border border-[#111217]/20 bg-white px-4 py-2.5 text-sm font-semibold text-[#111217] transition-colors hover:border-[#111217] cursor-pointer"
+                >
+                  {t.caroChangeSize}
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => backToHub('caro')}
+                className="rounded-xl bg-[#DFE5EB] px-4 py-2.5 text-sm font-semibold text-[#111217] transition-colors hover:bg-[#cfd8e1] cursor-pointer"
+              >
+                {t.backToHub}
+              </button>
             </div>
-          )}
+
+            {isHost && showSizePicker && (
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2 border-t border-[#111217]/10 pt-3">
+                {CARO_SIZES.map((sz: CaroSize) => (
+                  <button
+                    key={sz}
+                    type="button"
+                    onClick={() => {
+                      setShowSizePicker(false);
+                      rematchCaro({ size: sz });
+                    }}
+                    className={`rounded-lg px-3.5 py-1.5 font-mono text-xs font-bold transition-colors cursor-pointer ${
+                      sz === size
+                        ? 'bg-[#111217] text-white'
+                        : 'border border-[#111217]/20 bg-white text-[#111217] hover:border-[#EF223C]'
+                    }`}
+                  >
+                    {sz}×{sz}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       )}
 
