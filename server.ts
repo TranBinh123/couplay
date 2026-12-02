@@ -15,7 +15,9 @@ const allowedOrigins = (process.env.CORS_ORIGIN || '*')
   .map((o) => o.trim())
   .filter(Boolean);
 
-const CUSTOM_ASSET_DIR = path.resolve(process.cwd(), 'public', 'assets', 'custom');
+const PUBLIC_ASSETS_DIR = path.resolve(process.cwd(), 'public', 'assets');
+const CUSTOM_ASSET_DIR = path.resolve(PUBLIC_ASSETS_DIR, 'custom');
+
 const BG_CANDIDATES = ['background.png', 'background.jpg', 'background.jpeg', 'background.webp', 'background.svg'];
 const TROPHY_CANDIDATES = [
   'trophy.png',
@@ -30,14 +32,25 @@ const TROPHY_CANDIDATES = [
   'cup.svg',
 ];
 
-function findFirstAsset(candidates: string[]): string | null {
-  for (const filename of candidates) {
-    const full = path.join(CUSTOM_ASSET_DIR, filename);
-    if (fs.existsSync(full)) {
-      return `/assets/custom/${filename}`;
+function findAsset(candidates: string[]): string | null {
+  const dirs: Array<{ dir: string; urlPrefix: string }> = [
+    { dir: PUBLIC_ASSETS_DIR, urlPrefix: '/assets' },
+    { dir: CUSTOM_ASSET_DIR, urlPrefix: '/assets/custom' },
+  ];
+
+  for (const { dir, urlPrefix } of dirs) {
+    for (const filename of candidates) {
+      const full = path.join(dir, filename);
+      if (fs.existsSync(full)) {
+        return `${urlPrefix}/${filename}`;
+      }
     }
   }
   return null;
+}
+
+function withExtensions(baseName: string): string[] {
+  return [`${baseName}.png`, `${baseName}.jpg`, `${baseName}.jpeg`, `${baseName}.webp`];
 }
 
 async function bootstrap() {
@@ -57,9 +70,20 @@ async function bootstrap() {
   });
 
   app.get('/api/custom-assets', (_req, res) => {
+    const defaultBg = findAsset(BG_CANDIDATES);
+    const roomBg = findAsset(withExtensions('room')) ?? defaultBg;
+
     res.json({
-      backgroundUrl: findFirstAsset(BG_CANDIDATES),
-      trophyUrl: findFirstAsset(TROPHY_CANDIDATES),
+      backgroundUrl: defaultBg,
+      trophyUrl: findAsset(TROPHY_CANDIDATES),
+      backgrounds: {
+        lobby: roomBg,
+        room: roomBg,
+        caro: findAsset(withExtensions('caro')),
+        quickEyes: findAsset(withExtensions('number')),
+        planeShooter: findAsset(withExtensions('plane')),
+        dots: findAsset(withExtensions('dots')),
+      },
     });
   });
 
