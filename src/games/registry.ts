@@ -6,9 +6,7 @@ export interface GameModuleMeta {
 }
 
 /**
- * Central modular registry for DuoPlay games.
- * Adding Game 3 (PlaneShooter) only requires toggling `available: true`
- * and replacing the placeholder component & socket handler.
+ * Central modular registry for Couplay games.
  */
 export const GAME_REGISTRY: Record<GameType, GameModuleMeta> = {
   caro: {
@@ -21,6 +19,6 @@ export const GAME_REGISTRY: Record<GameType, GameModuleMeta> = {
   },
   planeShooter: {
     id: 'planeShooter',
-    available: false,
+    available: true,
   },
 };
