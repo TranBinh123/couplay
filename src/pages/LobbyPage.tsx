@@ -68,9 +68,9 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ trophyUrl }) => {
   const isOffline = connectionStatus === 'disconnected';
 
   return (
-    <main className="mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-6 sm:pt-10">
+    <main className="mx-auto max-w-5xl px-4 pb-24 pt-4 sm:px-6 sm:pb-16 sm:pt-10">
       {/* Frosted Hero Header */}
-      <section className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-white/85 bg-white/90 p-6 shadow-md backdrop-blur-md sm:flex-row sm:items-center sm:p-8">
+      <section className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-white/85 bg-white/90 p-5 shadow-md backdrop-blur-md sm:flex-row sm:items-center sm:p-8">
         <div className="max-w-2xl">
           <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-[#FFF2F4] px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-[#EF223C]">
             <Heart className="h-3.5 w-3.5 fill-[#EF223C]" />
@@ -90,7 +90,7 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ trophyUrl }) => {
       </section>
 
       {/* Nickname & Create/Join Cards */}
-      <section className="mt-6 rounded-3xl border border-white/85 bg-white/92 p-5 shadow-md backdrop-blur-md sm:p-7">
+      <section className="mt-4 rounded-3xl border border-white/85 bg-white/92 p-4 shadow-md backdrop-blur-md sm:mt-6 sm:p-7">
         <div className="max-w-md">
           <label
             htmlFor="nickname-input"
@@ -108,7 +108,7 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ trophyUrl }) => {
               if (errorMsg) setErrorMsg(null);
             }}
             placeholder={t.nicknamePlaceholder}
-            className="mt-2 w-full rounded-2xl border border-[#111217]/15 bg-[#F3F8FE] px-4 py-3 text-sm font-semibold text-[#111217] placeholder:text-[#111217]/40 focus:border-[#EF223C] focus:bg-white focus:outline-hidden"
+            className="mt-2 w-full rounded-2xl border border-[#111217]/15 bg-[#F3F8FE] px-4 py-3 text-base font-semibold sm:text-sm text-[#111217] placeholder:text-[#111217]/40 focus:border-[#EF223C] focus:bg-white focus:outline-hidden"
           />
         </div>
 
@@ -118,7 +118,7 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ trophyUrl }) => {
           </div>
         )}
 
-        <div className="mt-6 grid gap-5 md:grid-cols-2">
+        <div className="mt-5 grid grid-cols-1 gap-4 sm:mt-6 sm:gap-5 md:grid-cols-2">
           {/* Create Room */}
           <form
             onSubmit={handleCreate}
@@ -137,7 +137,7 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ trophyUrl }) => {
             <button
               type="submit"
               disabled={submitting !== null || isOffline}
-              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#FF354F] to-[#EF223C] px-5 py-3 text-sm font-extrabold text-white shadow-md transition-transform hover:scale-[1.01] disabled:opacity-50 cursor-pointer"
+              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#FF354F] to-[#EF223C] px-5 py-3.5 text-sm font-extrabold text-white shadow-md transition-transform hover:scale-[1.01] disabled:opacity-50 cursor-pointer"
             >
               <span>{t.createRoomBtn}</span>
               <ArrowRight className="h-4 w-4" />
@@ -166,14 +166,14 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ trophyUrl }) => {
                   if (errorMsg) setErrorMsg(null);
                 }}
                 placeholder={t.roomCodePlaceholder}
-                className="mt-3 w-full rounded-2xl border border-[#111217]/15 bg-white px-4 py-2.5 font-mono text-base font-bold uppercase tracking-widest text-[#111217] placeholder:font-sans placeholder:text-xs placeholder:font-normal placeholder:tracking-normal placeholder:text-[#111217]/40 focus:border-[#0B66FF] focus:outline-hidden"
+                className="mt-3 w-full rounded-2xl border border-[#111217]/15 bg-white px-4 py-3 font-mono text-base font-bold uppercase tracking-widest text-[#111217] placeholder:font-sans placeholder:text-xs placeholder:font-normal placeholder:tracking-normal placeholder:text-[#111217]/40 focus:border-[#0B66FF] focus:outline-hidden"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting !== null || isOffline}
-              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#111217] px-5 py-3 text-sm font-extrabold text-white shadow-sm transition-colors hover:bg-[#0B66FF] disabled:opacity-50 cursor-pointer"
+              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#111217] px-5 py-3.5 text-sm font-extrabold text-white shadow-sm transition-colors hover:bg-[#0B66FF] disabled:opacity-50 cursor-pointer"
             >
               <span>{t.joinRoomBtn}</span>
               <ArrowRight className="h-4 w-4" />
@@ -188,37 +188,43 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ trophyUrl }) => {
           <span>{t.gamesIncluded}</span>
         </div>
 
-        <div className="mt-3 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-white/85 bg-white/92 p-5 shadow-sm backdrop-blur-md">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EF223C] text-white">
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+          <div className="flex items-start gap-3 rounded-2xl border border-white/85 bg-white/92 p-4 shadow-sm backdrop-blur-md sm:block sm:p-5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EF223C] text-white">
               <Grid3X3 className="h-5 w-5" />
             </div>
-            <h3 className="mt-3 text-base font-extrabold text-[#111217]">{t.caroName}</h3>
+            <div className="min-w-0">
+              <h3 className="sm:mt-3 text-base font-extrabold text-[#111217]">{t.caroName}</h3>
             <p className="mt-1 text-xs leading-relaxed text-[#111217]/70">{t.caroShort}</p>
+            </div>
           </div>
 
-          <div className="rounded-2xl border border-white/85 bg-white/92 p-5 shadow-sm backdrop-blur-md">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#111217] text-white">
+          <div className="flex items-start gap-3 rounded-2xl border border-white/85 bg-white/92 p-4 shadow-sm backdrop-blur-md sm:block sm:p-5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#111217] text-white">
               <Eye className="h-5 w-5" />
             </div>
-            <h3 className="mt-3 text-base font-extrabold text-[#111217]">
+            <div className="min-w-0">
+              <h3 className="sm:mt-3 text-base font-extrabold text-[#111217]">
               {t.quickEyesName}
             </h3>
             <p className="mt-1 text-xs leading-relaxed text-[#111217]/70">
               {t.quickEyesShort}
             </p>
+            </div>
           </div>
 
-          <div className="rounded-2xl border border-white/85 bg-white/92 p-5 shadow-sm backdrop-blur-md">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E8F1FC] text-[#0B66FF]">
+          <div className="flex items-start gap-3 rounded-2xl border border-white/85 bg-white/92 p-4 shadow-sm backdrop-blur-md sm:block sm:p-5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E8F1FC] text-[#0B66FF]">
               <Plane className="h-5 w-5" />
             </div>
-            <h3 className="mt-3 text-base font-extrabold text-[#111217]">
+            <div className="min-w-0">
+              <h3 className="sm:mt-3 text-base font-extrabold text-[#111217]">
               {t.planeShooterName}
             </h3>
             <p className="mt-1 text-xs leading-relaxed text-[#111217]/70">
               {t.planeShooterShort}
             </p>
+            </div>
           </div>
         </div>
       </section>
