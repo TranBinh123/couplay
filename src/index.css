@@ -15,6 +15,28 @@
     color: #111217;
     font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   }
+
+  html {
+    /* Không cho trình duyệt di động tự phóng chữ khi xoay ngang */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    /* Chặn cuộn ngang ngoài ý muốn trên màn hình hẹp */
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Bỏ độ trễ double-tap-zoom và tránh zoom nhầm khi bấm liên tục (Nhanh Mắt, Caro) */
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  [role="button"] {
+    touch-action: manipulation;
+  }
 }
 
 @keyframes board-shake {
