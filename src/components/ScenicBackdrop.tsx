@@ -2,28 +2,47 @@ import React, { useEffect, useState } from 'react';
 
 interface ScenicBackdropProps {
   backgroundUrl: string | null;
+  mobileBackgroundUrl: string | null;
 }
 
 /**
- * Renders either the user's custom uploaded background from /public/assets/
- * or a bright, cheerful alpine-meadow scenic sky backdrop matching the Couplay aesthetic.
+ * Renders background.png on desktop (>= 768px) and mobile_background.png on mobile (< 768px)
+ * from /public/assets/, loading only the image matching the current device viewport.
  */
-export const ScenicBackdrop: React.FC<ScenicBackdropProps> = ({ backgroundUrl }) => {
+export const ScenicBackdrop: React.FC<ScenicBackdropProps> = ({
+  backgroundUrl,
+  mobileBackgroundUrl,
+}) => {
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(max-width: 767px)').matches
+      : false
+  );
   const [imgFailed, setImgFailed] = useState(false);
 
   useEffect(() => {
-    setImgFailed(false);
-  }, [backgroundUrl]);
+    const mq = window.matchMedia('(max-width: 767px)');
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
-  if (backgroundUrl && !imgFailed) {
+  const activeUrl = isMobile ? mobileBackgroundUrl ?? backgroundUrl : backgroundUrl;
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [activeUrl]);
+
+  if (activeUrl && !imgFailed) {
     return (
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <img
-          key={backgroundUrl}
-          src={backgroundUrl}
+          key={activeUrl}
+          src={activeUrl}
           alt=""
           onError={() => setImgFailed(true)}
-          className="h-full w-full object-cover transition-opacity duration-300"
+          className="h-full w-full object-cover"
         />
         <div className="absolute inset-0 bg-[#DFE5EB]/25 backdrop-blur-[1px]" />
       </div>
