@@ -19,7 +19,17 @@ import { RoomHubPage } from './pages/RoomHubPage';
 
 const AppShell: React.FC = () => {
   const { room } = useSocket();
-  const { backgroundUrl, trophyUrl } = useCustomAssets();
+  const { backgroundUrl, trophyUrl, backgrounds } = useCustomAssets();
+
+  const activeBackgroundUrl = !room
+    ? backgrounds.lobby ?? backgroundUrl
+    : room.game?.type === 'caro'
+    ? backgrounds.caro ?? backgrounds.room ?? backgroundUrl
+    : room.game?.type === 'quickEyes'
+    ? backgrounds.quickEyes ?? backgrounds.room ?? backgroundUrl
+    : room.game?.type === 'planeShooter'
+    ? backgrounds.planeShooter ?? backgrounds.room ?? backgroundUrl
+    : backgrounds.room ?? backgroundUrl;
 
   const renderContent = () => {
     if (!room) {
@@ -43,7 +53,7 @@ const AppShell: React.FC = () => {
 
   return (
     <div className="relative min-h-screen text-[#111217]">
-      <ScenicBackdrop backgroundUrl={backgroundUrl} />
+      <ScenicBackdrop backgroundUrl={activeBackgroundUrl} />
       <div className="relative z-10 min-h-screen">
         <Navbar />
         <ConnectionBanner />
