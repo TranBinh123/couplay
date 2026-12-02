@@ -168,41 +168,47 @@ export const QuickEyesGame: React.FC<QuickEyesGameProps> = ({ room, quickEyes })
   const canTapGrid =
     quickEyes.phase === 'playing' && !isLockedOut && myProgress?.finishedAt === null;
 
+  const matchInfo = (
+    <>
+      <span>
+        {gridSize}×{gridSize}
+      </span>
+      <span aria-hidden="true">·</span>
+      <span>
+        {targetCount} {quickEyes.config.order === 'asc' ? '1→N' : 'N→1'}
+      </span>
+      {quickEyes.config.hiddenMode && (
+        <>
+          <span aria-hidden="true">·</span>
+          <span className="inline-flex items-center gap-1 font-semibold text-[#EF223C]">
+            <EyeOff className="h-3.5 w-3.5" />
+            {t.qeHiddenMode}
+          </span>
+        </>
+      )}
+    </>
+  );
+
   return (
-    <div className="mx-auto max-w-4xl px-4 pb-24 pt-4 sm:px-6">
+    <div className="mx-auto max-w-4xl px-3 pb-24 pt-3 sm:px-6 sm:pt-4">
       {/* Top Action Strip */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-3 flex items-center justify-between gap-2 sm:mb-4 sm:gap-3">
         <button
           type="button"
           onClick={() => backToHub('quickEyes')}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#111217]/15 bg-white px-3 py-2 text-xs font-semibold text-[#111217] transition-colors hover:border-[#111217]/40 cursor-pointer"
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[#111217]/15 bg-white px-3 py-2 text-xs font-semibold text-[#111217] transition-colors hover:border-[#111217]/40 cursor-pointer"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>{t.backToHub}</span>
         </button>
 
-        <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#111217]/75">
-          <span>
-            {gridSize}×{gridSize}
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>
-            {targetCount}{' '}
-            {quickEyes.config.order === 'asc' ? '1→N' : 'N→1'}
-          </span>
-          {quickEyes.config.hiddenMode && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1 font-semibold text-[#EF223C]">
-                <EyeOff className="h-3.5 w-3.5" />
-                {t.qeHiddenMode}
-              </span>
-            </>
-          )}
+        {/* Thông tin ván: nằm giữa thanh trên màn hình ≥ sm */}
+        <div className="hidden flex-wrap items-center gap-2 text-xs font-medium text-[#111217]/75 sm:flex">
+          {matchInfo}
         </div>
 
         {/* Shared Server Countdown Clock */}
-        <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#111217]/15 bg-white px-3 py-1.5 font-mono text-sm font-bold tabular-nums text-[#111217]">
+        <div className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[#111217]/15 bg-white px-3 py-1.5 font-mono text-sm font-bold tabular-nums text-[#111217]">
           <Timer className="h-4 w-4 text-[#EF223C]" />
           <span>
             {timeRemainingSec === null ? t.qeUnlimited : `${timeRemainingSec}s`}
@@ -210,15 +216,20 @@ export const QuickEyesGame: React.FC<QuickEyesGameProps> = ({ room, quickEyes })
         </div>
       </div>
 
+      {/* Thông tin ván: dòng riêng trên điện thoại */}
+      <div className="mb-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-center text-xs font-medium text-[#111217]/75 sm:hidden">
+        {matchInfo}
+      </div>
+
       {/* Dual Real-time Progress HUD */}
-      <div className="mb-4 rounded-2xl border border-[#111217]/12 bg-white p-4 space-y-3">
+      <div className="mb-3 space-y-3 rounded-2xl border border-[#111217]/12 bg-white p-3 sm:mb-4 sm:p-4">
         {/* You */}
         <div>
-          <div className="mb-1 flex items-center justify-between text-xs font-semibold">
-            <span className="text-[#111217]">
+          <div className="mb-1 flex items-center justify-between gap-2 text-xs font-semibold">
+            <span className="min-w-0 flex-1 truncate text-[#111217]">
               {me?.name || t.you} ({t.you})
             </span>
-            <span className="font-mono tabular-nums text-[#EF223C]">
+            <span className="shrink-0 whitespace-nowrap font-mono tabular-nums text-[#EF223C]">
               {myProgress?.completedCount ?? 0}/{targetCount} · {t.qeMistakes}:{' '}
               {myProgress?.mistakes ?? 0}
               {quickEyes.config.penaltyMode === 'plus1s' &&
@@ -235,11 +246,11 @@ export const QuickEyesGame: React.FC<QuickEyesGameProps> = ({ room, quickEyes })
 
         {/* Partner */}
         <div>
-          <div className="mb-1 flex items-center justify-between text-xs font-semibold">
-            <span className="text-[#111217]/80">
+          <div className="mb-1 flex items-center justify-between gap-2 text-xs font-semibold">
+            <span className="min-w-0 flex-1 truncate text-[#111217]/80">
               {partner?.name || t.partner}
             </span>
-            <span className="font-mono tabular-nums text-[#111217]/80">
+            <span className="shrink-0 whitespace-nowrap font-mono tabular-nums text-[#111217]/80">
               {partnerProgress?.completedCount ?? 0}/{targetCount}
               {partnerProgress?.nextTarget !== null && partnerProgress?.nextTarget !== undefined
                 ? ` · ${t.qeFindLabel} ${partnerProgress.nextTarget}`
@@ -257,7 +268,7 @@ export const QuickEyesGame: React.FC<QuickEyesGameProps> = ({ room, quickEyes })
 
       {/* Partner Almost Done Alert */}
       {showPartnerAlmostDone && (
-        <div className="mb-4 flex items-center justify-center gap-2 rounded-xl border border-[#EF223C]/40 bg-white px-4 py-2 text-xs font-bold text-[#EF223C] animate-pulse">
+        <div className="mb-3 flex items-center justify-center gap-2 rounded-xl border border-[#EF223C]/40 bg-white px-4 py-2 text-xs font-bold text-[#EF223C] animate-pulse">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{t.qeOpponentAlmostDone}</span>
         </div>
@@ -266,12 +277,12 @@ export const QuickEyesGame: React.FC<QuickEyesGameProps> = ({ room, quickEyes })
       {/* Finish overlay: floats above the game without shifting the play area */}
       {quickEyes.phase === 'finished' && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#111217]/55 px-4 py-6 backdrop-blur-sm"
+          className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[#111217]/55 px-4 py-6 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-label={t.finished}
         >
-          <div className="w-full max-w-md rounded-2xl border border-white/70 bg-white p-6 text-center shadow-2xl">
+          <div className="my-auto w-full max-w-md rounded-2xl border border-white/70 bg-white p-5 text-center shadow-2xl sm:p-6">
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#EF223C]/10 text-[#EF223C]">
               <Trophy className="h-6 w-6" />
             </div>
@@ -286,17 +297,17 @@ export const QuickEyesGame: React.FC<QuickEyesGameProps> = ({ room, quickEyes })
                 ? t.qeWinYou
                 : t.qeWinPartner}
             </h3>
-            <p className="mt-1 font-mono text-xs text-[#111217]/70 tabular-nums">
+            <p className="mt-1 break-words font-mono text-xs text-[#111217]/70 tabular-nums">
               {me?.name}: {myProgress?.completedCount ?? 0}/{targetCount} ·{' '}
               {partner?.name}: {partnerProgress?.completedCount ?? 0}/{targetCount}
             </p>
 
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+            <div className="mt-5 flex flex-col items-stretch justify-center gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
               {isHost && (
                 <button
                   type="button"
                   onClick={() => rematchQuickEyes()}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#EF223C] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#d41c34] cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#EF223C] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#d41c34] cursor-pointer"
                 >
                   <RotateCcw className="h-4 w-4" />
                   <span>{t.playAgain}</span>
@@ -305,7 +316,7 @@ export const QuickEyesGame: React.FC<QuickEyesGameProps> = ({ room, quickEyes })
               <button
                 type="button"
                 onClick={() => backToHub('quickEyes')}
-                className="rounded-xl bg-[#DFE5EB] px-4 py-2.5 text-sm font-semibold text-[#111217] transition-colors hover:bg-[#cfd8e1] cursor-pointer"
+                className="rounded-xl bg-[#DFE5EB] px-4 py-3 text-sm font-semibold text-[#111217] transition-colors hover:bg-[#cfd8e1] cursor-pointer"
               >
                 {t.backToHub}
               </button>
@@ -317,7 +328,7 @@ export const QuickEyesGame: React.FC<QuickEyesGameProps> = ({ room, quickEyes })
       {/* Number Grid Arena */}
       <div className="flex flex-col items-center">
         <div
-          className={`relative w-full max-w-[460px] rounded-2xl border border-[#111217]/15 bg-white p-3 shadow-sm ${
+          className={`relative w-full max-w-[460px] rounded-2xl border border-[#111217]/15 bg-white p-2 shadow-sm sm:p-3 ${
             isShaking ? 'animate-board-shake' : ''
           }`}
         >
@@ -352,7 +363,7 @@ export const QuickEyesGame: React.FC<QuickEyesGameProps> = ({ room, quickEyes })
           )}
 
           <div
-            className="grid aspect-square w-full gap-2"
+            className="grid aspect-square w-full touch-manipulation gap-1.5 sm:gap-2"
             style={{
               gridTemplateColumns: `repeat(${gridSize}, minmax(0, 1fr))`,
             }}
@@ -408,7 +419,7 @@ export const QuickEyesGame: React.FC<QuickEyesGameProps> = ({ room, quickEyes })
         </div>
 
         {/* Immediate Target Indicator directly below grid */}
-        <div className="mt-4 flex items-center gap-3 rounded-xl border border-[#111217]/15 bg-white px-6 py-3 shadow-xs">
+        <div className="order-first mb-3 flex items-center gap-3 rounded-xl border border-[#111217]/15 bg-white px-6 py-2.5 shadow-xs sm:order-none sm:mb-0 sm:mt-4 sm:py-3">
           <span className="text-sm font-semibold text-[#111217]/75">
             {t.qeFindLabel}
           </span>
