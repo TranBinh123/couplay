@@ -1,34 +1,16 @@
 import { useEffect, useState } from 'react';
 
-export interface ScreenBackgrounds {
-  lobby: string | null;
-  room: string | null;
-  caro: string | null;
-  quickEyes: string | null;
-  planeShooter: string | null;
-  dots: string | null;
-}
-
 export interface CustomAssets {
   backgroundUrl: string | null;
+  mobileBackgroundUrl: string | null;
   trophyUrl: string | null;
-  backgrounds: ScreenBackgrounds;
 }
-
-const EMPTY_BACKGROUNDS: ScreenBackgrounds = {
-  lobby: null,
-  room: null,
-  caro: null,
-  quickEyes: null,
-  planeShooter: null,
-  dots: null,
-};
 
 export function useCustomAssets(): CustomAssets {
   const [assets, setAssets] = useState<CustomAssets>({
     backgroundUrl: null,
+    mobileBackgroundUrl: null,
     trophyUrl: null,
-    backgrounds: EMPTY_BACKGROUNDS,
   });
 
   useEffect(() => {
@@ -40,11 +22,8 @@ export function useCustomAssets(): CustomAssets {
         if (active && data) {
           setAssets({
             backgroundUrl: data.backgroundUrl ?? null,
+            mobileBackgroundUrl: data.mobileBackgroundUrl ?? null,
             trophyUrl: data.trophyUrl ?? null,
-            backgrounds: {
-              ...EMPTY_BACKGROUNDS,
-              ...(data.backgrounds ?? {}),
-            },
           });
         }
       })
