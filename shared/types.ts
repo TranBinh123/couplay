@@ -103,10 +103,56 @@ export interface QuickEyesState {
 }
 
 // ==========================================
-// Game 3: PlaneShooter (Modular Stub)
+// Game 3: PlaneShooter (Cross-Plane 10x10)
 // ==========================================
+export type PlaneOrientation = 'N' | 'E' | 'S' | 'W';
+export type PlanePart = 'head' | 'wing' | 'body' | 'tail';
+export type PlaneShotResult = 'miss' | 'hit' | 'head';
+
+export interface PlaneCoordInfo {
+  row: number;
+  col: number;
+  part: PlanePart;
+}
+
+export interface PlanePlacement {
+  id: number;
+  centerRow: number;
+  centerCol: number;
+  orientation: PlaneOrientation;
+}
+
+export interface PlaneShotRecord {
+  id: string;
+  turnNumber: number;
+  shooterId: string;
+  targetId: string;
+  coord: string;
+  row: number;
+  col: number;
+  result: PlaneShotResult;
+  timestamp: number;
+}
+
 export interface PlaneShooterState {
-  phase: 'comingSoon';
+  phase: 'placement' | 'playing' | 'finished';
+  readyByPlayerId: Record<string, boolean>;
+  currentTurnPlayerId: string | null;
+  /** Shots indexed by target playerId */
+  shotsOnPlayer: Record<string, PlaneShotRecord[]>;
+  remainingPlanesByPlayerId: Record<string, number>;
+  history: PlaneShotRecord[];
+  lastEvent: {
+    id: string;
+    shooterId: string;
+    targetId: string;
+    coord: string;
+    result: PlaneShotResult;
+    remainingAfter: number;
+  } | null;
+  winner: string | null;
+  /** Populated ONLY when phase === 'finished' so opponents cannot inspect layouts mid-game */
+  revealedLayoutsByPlayerId: Record<string, PlanePlacement[]> | null;
 }
 
 export type ActiveGameState =
