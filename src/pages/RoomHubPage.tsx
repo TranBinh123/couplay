@@ -75,12 +75,10 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
   };
 
   const handleStart = () => {
-    if (!isHost) return;
+    if (!isHost || !hasTwoPlayers) return;
     if (selectedGame === 'caro') {
-      if (!hasTwoPlayers) return;
       startCaro();
     } else if (selectedGame === 'quickEyes') {
-      if (!hasTwoPlayers) return;
       startQuickEyes();
     } else {
       startPlaneShooter();
@@ -99,14 +97,14 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
   ).sort((a, b) => a - b);
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-28 pt-4 sm:px-6 sm:pt-5">
+    <main className="mx-auto max-w-6xl px-4 pb-28 pt-5 sm:px-6">
       <CaroRuleModal open={showRuleModal} onClose={() => setShowRuleModal(false)} />
 
       {/* Top Row: Room Code + Trophy Card (Left) & Players Card (Right) */}
-      <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
+      <div className="grid gap-5 lg:grid-cols-12">
         {/* Room Code Card with Golden Trophy */}
-        <section className="relative flex items-center gap-3 rounded-3xl border border-white/85 bg-white/92 p-4 shadow-md backdrop-blur-md sm:p-5 lg:col-span-5">
-          <div className="shrink-0 -ml-1 sm:-ml-2 [&>*]:h-16 [&>*]:w-16 min-[400px]:[&>*]:h-24 min-[400px]:[&>*]:w-24 sm:[&>*]:h-28 sm:[&>*]:w-28">
+        <section className="relative flex items-center gap-3 rounded-3xl border border-white/85 bg-white/92 p-5 shadow-md backdrop-blur-md lg:col-span-5">
+          <div className="shrink-0 -ml-1 sm:-ml-2">
             <TrophyVisual trophyUrl={trophyUrl} />
           </div>
 
@@ -122,7 +120,7 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
               <button
                 type="button"
                 onClick={() => copyText(room.code, 'code')}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#111217]/15 bg-[#F3F7FC] px-3 py-2 text-xs font-semibold text-[#111217] shadow-2xs transition-colors hover:border-[#111217] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#111217]/15 bg-[#F3F7FC] px-3 py-1.5 text-xs font-semibold text-[#111217] shadow-2xs transition-colors hover:border-[#111217] cursor-pointer"
               >
                 {copiedType === 'code' ? (
                   <Check className="h-3.5 w-3.5 text-emerald-600" />
@@ -136,7 +134,7 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
             <button
               type="button"
               onClick={() => copyText(inviteUrl, 'link')}
-              className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#111217] px-4 py-3 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#EF223C] cursor-pointer"
+              className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#111217] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#EF223C] cursor-pointer"
             >
               {copiedType === 'link' ? (
                 <Check className="h-4 w-4" />
@@ -149,7 +147,7 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
         </section>
 
         {/* 2 Player Seats Card */}
-        <section className="rounded-3xl border border-white/85 bg-white/92 p-4 shadow-md backdrop-blur-md sm:p-5 lg:col-span-7">
+        <section className="rounded-3xl border border-white/85 bg-white/92 p-5 shadow-md backdrop-blur-md lg:col-span-7">
           <div className="flex items-center justify-between">
             <h2 className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#111217]">
               <Users className="h-4 w-4 text-[#111217]/75" />
@@ -160,7 +158,7 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
             </span>
           </div>
 
-          <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
             {[0, 1].map((idx) => {
               const p = room.players[idx];
               if (!p) {
@@ -247,13 +245,13 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
       </div>
 
       {/* Middle Section: CHỌN TRÒ CHƠI */}
-      <section className="relative mt-9 rounded-3xl border border-white/85 bg-white/92 p-4 pt-8 shadow-md backdrop-blur-md sm:p-6 sm:pt-9">
+      <section className="relative mt-8 rounded-3xl border border-white/85 bg-white/92 p-5 pt-8 shadow-md backdrop-blur-md sm:p-6 sm:pt-9">
         <div className="absolute -top-4 left-5 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#0B66FF] to-[#1D82FF] px-5 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-md">
           <Gamepad2 className="h-4 w-4" />
           <span>{t.selectGameTitle}</span>
         </div>
 
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+        <div className="grid gap-3.5 sm:grid-cols-3">
           {(
             [
               {
@@ -332,18 +330,18 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
       </section>
 
       {/* Bottom Settings Section: Cài đặt ván đấu */}
-      <section className="relative mt-9 rounded-3xl border border-white/85 bg-white/92 p-4 pt-8 shadow-md backdrop-blur-md sm:p-6 sm:pt-9">
+      <section className="relative mt-8 rounded-3xl border border-white/85 bg-white/92 p-5 pt-8 shadow-md backdrop-blur-md sm:p-6 sm:pt-9">
         <div className="absolute -top-4 left-5 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#0B66FF] to-[#1D82FF] px-5 py-2 text-xs font-extrabold tracking-wide text-white shadow-md">
           <Settings className="h-4 w-4" />
           <span>{t.gameConfigTitle}</span>
         </div>
 
         {selectedGame === 'caro' && (
-          <div className="-mt-2 mb-1 flex justify-end sm:absolute sm:top-3.5 sm:right-5 sm:mt-0 sm:mb-0">
+          <div className="absolute top-3.5 right-5">
             <button
               type="button"
               onClick={() => setShowRuleModal(true)}
-              className="inline-flex min-h-9 items-center gap-1.5 text-xs font-bold text-[#EF223C] hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#EF223C] hover:underline cursor-pointer"
             >
               <HelpCircle className="h-4 w-4" />
               <span>{t.caroRuleBtn}</span>
@@ -353,7 +351,7 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
 
         {/* CARO SETTINGS */}
         {selectedGame === 'caro' && (
-          <div className="mt-2 grid grid-cols-1 gap-6 sm:grid-cols-2 sm:divide-x sm:divide-[#111217]/10">
+          <div className="mt-2 grid gap-6 sm:grid-cols-2 sm:divide-x sm:divide-[#111217]/10">
             <div className="sm:pr-6">
               <div className="flex items-center gap-2 text-sm font-bold text-[#111217]">
                 <Target className="h-4 w-4 text-[#EF223C]" />
@@ -368,7 +366,7 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
                     onClick={() =>
                       updateConfig({ caro: { ...caroCfg, size: sz } })
                     }
-                    className={`min-h-10 rounded-full px-4 py-2 font-mono text-xs font-bold transition-all sm:min-h-0 ${
+                    className={`rounded-full px-4 py-2 font-mono text-xs font-bold transition-all ${
                       caroCfg.size === sz
                         ? 'bg-[#111217] text-white shadow-sm'
                         : 'border border-[#111217]/12 bg-white text-[#111217] shadow-2xs hover:border-[#111217]/35'
@@ -406,7 +404,7 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
                     onClick={() =>
                       updateConfig({ caro: { ...caroCfg, turnSeconds: sec } })
                     }
-                    className={`min-h-10 rounded-full px-4 py-2 font-mono text-xs font-bold transition-all sm:min-h-0 ${
+                    className={`rounded-full px-4 py-2 font-mono text-xs font-bold transition-all ${
                       caroCfg.turnSeconds === sec
                         ? 'bg-[#111217] text-white shadow-sm'
                         : 'border border-[#111217]/12 bg-white text-[#111217] shadow-2xs hover:border-[#111217]/35'
@@ -426,7 +424,7 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
 
         {/* QUICK EYES SETTINGS */}
         {selectedGame === 'quickEyes' && (
-          <div className="mt-2 grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <div className="mt-2 grid gap-5 sm:grid-cols-2">
             <div>
               <div className="text-xs font-bold text-[#111217]/75">
                 {t.qeGridSize}
@@ -447,7 +445,7 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
                         },
                       });
                     }}
-                    className={`min-h-10 rounded-full px-4 py-2 font-mono text-xs font-bold transition-all sm:min-h-0 ${
+                    className={`rounded-full px-4 py-2 font-mono text-xs font-bold transition-all ${
                       qeCfg.gridSize === sz
                         ? 'bg-[#111217] text-white shadow-sm'
                         : 'border border-[#111217]/12 bg-white text-[#111217] shadow-2xs hover:border-[#111217]/35'
@@ -477,7 +475,7 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
                         quickEyes: { ...qeCfg, targetCount: cnt },
                       })
                     }
-                    className={`min-h-10 rounded-full px-3.5 py-2 font-mono text-xs font-bold transition-all sm:min-h-0 ${
+                    className={`rounded-full px-3.5 py-2 font-mono text-xs font-bold transition-all ${
                       qeCfg.targetCount === cnt
                         ? 'bg-[#111217] text-white shadow-sm'
                         : 'border border-[#111217]/12 bg-white text-[#111217] shadow-2xs hover:border-[#111217]/35'
@@ -504,7 +502,7 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
                         quickEyes: { ...qeCfg, timeLimitSec: sec },
                       })
                     }
-                    className={`min-h-10 rounded-full px-3.5 py-2 font-mono text-xs font-bold transition-all sm:min-h-0 ${
+                    className={`rounded-full px-3.5 py-2 font-mono text-xs font-bold transition-all ${
                       qeCfg.timeLimitSec === sec
                         ? 'bg-[#111217] text-white shadow-sm'
                         : 'border border-[#111217]/12 bg-white text-[#111217] shadow-2xs hover:border-[#111217]/35'
@@ -540,7 +538,7 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
                         quickEyes: { ...qeCfg, penaltyMode: mode.id },
                       })
                     }
-                    className={`min-h-10 rounded-full px-3.5 py-2 text-xs font-bold transition-all sm:min-h-0 ${
+                    className={`rounded-full px-3.5 py-2 text-xs font-bold transition-all ${
                       qeCfg.penaltyMode === mode.id
                         ? 'bg-[#111217] text-white shadow-sm'
                         : 'border border-[#111217]/12 bg-white text-[#111217] shadow-2xs hover:border-[#111217]/35'
@@ -572,7 +570,7 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
                         quickEyes: { ...qeCfg, order: ord.id },
                       })
                     }
-                    className={`min-h-10 rounded-full px-3.5 py-2 text-xs font-bold transition-all sm:min-h-0 ${
+                    className={`rounded-full px-3.5 py-2 text-xs font-bold transition-all ${
                       qeCfg.order === ord.id
                         ? 'bg-[#111217] text-white shadow-sm'
                         : 'border border-[#111217]/12 bg-white text-[#111217] shadow-2xs hover:border-[#111217]/35'
@@ -597,7 +595,7 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
                       quickEyes: { ...qeCfg, hiddenMode: !qeCfg.hiddenMode },
                     })
                   }
-                  className={`min-h-10 rounded-full px-4 py-2 text-xs font-bold transition-all sm:min-h-0 shrink-0 ${
+                  className={`rounded-full px-4 py-2 text-xs font-bold transition-all shrink-0 ${
                     qeCfg.hiddenMode
                       ? 'bg-[#EF223C] text-white shadow-sm'
                       : 'border border-[#111217]/12 bg-white text-[#111217] shadow-2xs hover:border-[#111217]/35'
@@ -622,23 +620,23 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
       </section>
 
       {/* Bottom Status & Crimson "Bắt đầu ngay" Pill CTA */}
-      <div className="mt-6 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
-        <div className="self-start rounded-full bg-white/85 px-4 py-2 text-xs font-semibold text-[#111217]/75 shadow-xs backdrop-blur-sm">
-          {!hasTwoPlayers && selectedGame !== 'planeShooter'
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="rounded-full bg-white/85 px-4 py-2 text-xs font-semibold text-[#111217]/75 shadow-xs backdrop-blur-sm">
+          {!hasTwoPlayers
             ? t.needTwoPlayers
             : !isHost
             ? t.waitingForHost
             : partner
             ? `${partner.name} · ${t.online}`
-            : t.comingSoonTag}
+            : ''}
         </div>
 
         {isHost && (
           <button
             type="button"
-            disabled={!hasTwoPlayers && selectedGame !== 'planeShooter'}
+            disabled={!hasTwoPlayers}
             onClick={handleStart}
-            className="inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-gradient-to-b from-[#FF354F] to-[#EF223C] px-8 py-3.5 text-base sm:w-auto font-extrabold text-white shadow-lg transition-transform hover:scale-[1.03] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
+            className="inline-flex items-center gap-2.5 rounded-full bg-gradient-to-b from-[#FF354F] to-[#EF223C] px-8 py-3.5 text-base font-extrabold text-white shadow-lg transition-transform hover:scale-[1.03] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
           >
             <Play className="h-5 w-5 fill-white" />
             <span>{t.startGame}</span>
