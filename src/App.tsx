@@ -35,16 +35,16 @@ const AppShell: React.FC = () => {
     }
 
     if (room.game?.type === 'planeShooter') {
-      return <PlaneShooterGame />;
+      return <PlaneShooterGame room={room} planeShooter={room.game.data} />;
     }
 
     return <RoomHubPage room={room} trophyUrl={trophyUrl} />;
   };
 
   return (
-    <div className="relative min-h-dvh text-[#111217]">
+    <div className="relative min-h-screen text-[#111217]">
       <ScenicBackdrop backgroundUrl={backgroundUrl} />
-      <div className="relative z-10 min-h-dvh">
+      <div className="relative z-10 min-h-screen">
         <Navbar />
         <ConnectionBanner />
         {renderContent()}
