@@ -2,9 +2,12 @@ import type { Server, Socket } from 'socket.io';
 import { REACTION_EMOJIS } from '../../shared/constants';
 import type { EmojiReactionEvent, GameType, RoomConfig } from '../../shared/types';
 import { roomManager } from '../rooms/roomManager';
-import { emitRoomState } from './socketUtils';
 import { registerCaroSocket } from './caro.socket';
-import { registerPlaneShooterSocket } from './planeShooter.socket';
+import {
+  clearPlaneShooterSecrets,
+  getPlaneShooterSecretLayout,
+  registerPlaneShooterSocket,
+} from './planeShooter.socket';
 import { registerQuickEyesSocket } from './quickEyes.socket';
 
 export function registerSockets(io: Server): void {
@@ -29,7 +32,7 @@ export function registerSockets(io: Server): void {
         );
         socket.join(room.code);
         ack?.({ ok: true, room });
-        emitRoomState(io, room);
+        io.to(room.code).emit('room:state', room);
       }
     );
 
@@ -61,15 +64,23 @@ export function registerSockets(io: Server): void {
         }
 
         socket.join(result.room.code);
-        // Refresh serverNow if active game uses timers
+        // Refresh serverNow if active game uses timers, or resend secret plane layout on reconnect
         if (result.room.game?.type === 'caro') {
           result.room.game.data.serverNow = Date.now();
         } else if (result.room.game?.type === 'quickEyes') {
           result.room.game.data.serverNow = Date.now();
+        } else if (result.room.game?.type === 'planeShooter') {
+          const layout = getPlaneShooterSecretLayout(
+            result.room.code,
+            payload.playerId
+          );
+          if (layout) {
+            socket.emit('planeShooter:myLayout', { planes: layout });
+          }
         }
 
         ack?.({ ok: true, room: result.room, reconnected: result.reconnected });
-        emitRoomState(io, result.room);
+        io.to(result.room.code).emit('room:state', result.room);
       }
     );
 
@@ -77,28 +88,32 @@ export function registerSockets(io: Server): void {
       const room = roomManager.getRoomBySocket(socket.id);
       if (!room) return;
       const player = roomManager.getPlayerBySocket(room, socket.id);
-      if (!player || player.role !== 'host' || room.status !== 'waiting') return;
+      if (!player || player.role !== 'host') return;
 
-      if (!roomManager.updateRoomConfig(room, payload)) return;
-      emitRoomState(io, room);
+      roomManager.updateRoomConfig(room, payload);
+      io.to(room.code).emit('room:state', room);
     });
 
     socket.on('room:backToHub', (payload?: { selectedGame?: GameType }) => {
       const room = roomManager.getRoomBySocket(socket.id);
       if (!room) return;
+      clearPlaneShooterSecrets(room.code);
       roomManager.returnToWaiting(room, payload?.selectedGame);
-      emitRoomState(io, room);
+      io.to(room.code).emit('room:state', room);
     });
 
     socket.on('room:leave', () => {
       const result = roomManager.leaveRoomBySocket(socket.id);
       if (!result) return;
       socket.leave(result.code);
+      if (!result.room || result.room.status === 'waiting') {
+        clearPlaneShooterSecrets(result.code);
+      }
       if (result.room) {
         io.to(result.code).emit('room:partnerLeft', {
           playerName: result.leftPlayer.name,
         });
-        emitRoomState(io, result.room);
+        io.to(result.code).emit('room:state', result.room);
       }
     });
 
@@ -135,12 +150,12 @@ export function registerSockets(io: Server): void {
           io.to(updatedRoom.code).emit('room:partnerTimeoutLeft', {
             playerId: removedPlayerId,
           });
-          emitRoomState(io, updatedRoom);
+          io.to(updatedRoom.code).emit('room:state', updatedRoom);
         }
       });
 
       if (info) {
-        emitRoomState(io, info.room);
+        io.to(info.room.code).emit('room:state', info.room);
       }
     });
   });
