@@ -50,8 +50,8 @@ export const translations = {
     quickEyesName: 'Nhanh Mắt',
     quickEyesShort: 'Đua tìm số theo thứ tự · Cùng lưới công bằng',
     planeShooterName: 'Bắn Máy Bay',
-    planeShooterShort: 'Sắp ra mắt · Phi đội cặp đôi',
-    comingSoonTag: 'Sắp ra mắt',
+    planeShooterShort: 'Máy bay chữ thập 10×10 · Đoán tọa độ & bắn hạ 3 đầu',
+    comingSoonTag: 'Mới',
 
     // Room Hub
     roomCodeLabel: 'Mã phòng',
@@ -130,11 +130,41 @@ export const translations = {
     qeHiddenRevealBtn: 'Đang hé lộ (1s)...',
 
     // Plane Shooter
-    planeTitle: 'Bắn Máy Bay — Phi Đội Cặp Đôi',
+    planeTitle: 'Bắn Máy Bay — Biến Thể Chữ Thập',
     planeDesc:
-      'Trò chơi bắn máy bay phối hợp 2 người theo thời gian thực đang được hoàn thiện. Hai bạn sẽ cùng điều khiển hai chiến cơ bảo vệ bầu trời và hạ gục boss.',
-    planeArchNote:
-      'Module giao diện và sự kiện Socket.IO cho game này đã được tách riêng sẵn sàng để mở rộng ở phiên bản tiếp theo.',
+      'Bố trí 3 máy bay chữ thập (10 ô/chiếc) trên lưới 10×10. Luân phiên bắn tọa độ để bắn trúng đầu cả 3 máy bay đối thủ trước!',
+    planeRulesTip:
+      'Mỗi máy bay gồm: Đầu (1), Cánh (5), Bụng (1), Đuôi (3). Bắn trúng ĐẦU sẽ nổ ngay lập tức nhưng không lộ phần thân còn lại.',
+    planePhasePlacement: 'Giai đoạn bố trí phi đội (3 máy bay)',
+    planePhaseBattle: 'Đang giao chiến',
+    planePhaseFinished: 'Kết thúc trận đấu',
+    planeRotateBtn: 'Xoay máy bay',
+    planeRandomBtn: 'Ngẫu nhiên',
+    planeReadyBtn: 'Sẵn sàng',
+    planeCancelReadyBtn: 'Hủy sẵn sàng',
+    planeReadyStatusYou: 'Bạn đã sẵn sàng! Đang chờ đối thủ...',
+    planeReadyStatusPartner: 'Đối thủ đã sẵn sàng!',
+    planeTurnYou: 'Lượt bắn của bạn — Chọn 1 ô trên lưới đối thủ',
+    planeTurnPartner: 'Lượt bắn của đối thủ...',
+    planeRemainingLabel: 'Còn lại',
+    planeUnitLabel: 'máy bay',
+    planeYourFleetGrid: 'Lưới phi đội của bạn',
+    planeEnemyGrid: 'Lưới tấn công đối thủ',
+    planePlacementHint:
+      'Chọn máy bay #1/#2/#3 rồi chạm ô trên lưới để di chuyển, hoặc bấm Xoay / Ngẫu nhiên.',
+    planeSelectPlane: 'Chọn máy bay',
+    planeMarkerMode: 'Đánh dấu suy luận (chỉ mình thấy)',
+    planeFireMode: 'Chế độ Bắn',
+    planeClearMarkers: 'Xóa marker',
+    planeShotDownBanner: '💥 Bắn hạ 1 máy bay!',
+    planeResultMiss: '💧 Trượt',
+    planeResultHit: '🔥 Trúng thân',
+    planeResultHead: '💥 Bắn hạ 1 máy bay!',
+    planeLogTitle: 'Lịch sử bắn',
+    planeNoLogs: 'Chưa có phát bắn nào.',
+    planeWinYou: 'Tuyệt vời! Bạn đã bắn hạ toàn bộ 3 máy bay đối thủ!',
+    planeWinPartner: 'Đối thủ đã bắn hạ hết 3 máy bay của bạn!',
+    planeRevealedNote: 'Đã mở khóa toàn bộ vị trí 3 máy bay của hai bên.',
   },
   en: {
     brand: 'Couplay',
@@ -187,8 +217,8 @@ export const translations = {
     quickEyesName: 'QuickEyes',
     quickEyesShort: 'Number sequence race · Shared fair grid',
     planeShooterName: 'Plane Shooter',
-    planeShooterShort: 'Coming soon · Twin-wing co-op',
-    comingSoonTag: 'Coming soon',
+    planeShooterShort: '10×10 Cross-Plane Hunt · Shoot 3 plane heads to win',
+    comingSoonTag: 'New',
 
     // Room Hub
     roomCodeLabel: 'Room code',
@@ -267,11 +297,41 @@ export const translations = {
     qeHiddenRevealBtn: 'Revealing (1s)...',
 
     // Plane Shooter
-    planeTitle: 'Plane Shooter — Twin-Wing Co-op',
+    planeTitle: 'Plane Shooter — Cross-Plane Hunt',
     planeDesc:
-      'Our real-time two-player arcade sky shooter is currently in development. Soon you will pilot twin jets side by side.',
-    planeArchNote:
-      'This game module and its dedicated Socket.IO handler are cleanly isolated so it can be plugged in without modifying core room logic.',
+      'Place 3 cross-shaped planes (10 cells each) on a 10×10 grid. Take turns firing coordinates to destroy all 3 enemy plane heads first!',
+    planeRulesTip:
+      'Each plane has Head (1), Wings (5), Body (1), Tail (3). Hitting the HEAD destroys the plane immediately without revealing its remaining cells.',
+    planePhasePlacement: 'Fleet Placement Phase (3 planes)',
+    planePhaseBattle: 'Battle in progress',
+    planePhaseFinished: 'Match finished',
+    planeRotateBtn: 'Rotate plane',
+    planeRandomBtn: 'Randomize',
+    planeReadyBtn: 'Ready',
+    planeCancelReadyBtn: 'Cancel ready',
+    planeReadyStatusYou: 'You are ready! Waiting for partner...',
+    planeReadyStatusPartner: 'Partner is ready!',
+    planeTurnYou: 'Your turn — Select a target cell on enemy grid',
+    planeTurnPartner: "Partner's turn to fire...",
+    planeRemainingLabel: 'Remaining',
+    planeUnitLabel: 'planes',
+    planeYourFleetGrid: 'Your Fleet Grid',
+    planeEnemyGrid: 'Enemy Target Grid',
+    planePlacementHint:
+      'Pick Plane #1/#2/#3 and tap a cell to move it, or use Rotate / Randomize.',
+    planeSelectPlane: 'Select plane',
+    planeMarkerMode: 'Deductive markers (private to you)',
+    planeFireMode: 'Fire Mode',
+    planeClearMarkers: 'Clear markers',
+    planeShotDownBanner: '💥 Shot down 1 plane!',
+    planeResultMiss: '💧 Miss',
+    planeResultHit: '🔥 Body hit',
+    planeResultHead: '💥 Shot down 1 plane!',
+    planeLogTitle: 'Shot history',
+    planeNoLogs: 'No shots fired yet.',
+    planeWinYou: 'Victory! You shot down all 3 enemy planes!',
+    planeWinPartner: 'Your partner shot down all 3 of your planes!',
+    planeRevealedNote: 'Full 3-plane layouts for both players are now revealed.',
   },
 } as const;
 
