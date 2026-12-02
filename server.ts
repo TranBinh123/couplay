@@ -18,7 +18,22 @@ const allowedOrigins = (process.env.CORS_ORIGIN || '*')
 const PUBLIC_ASSETS_DIR = path.resolve(process.cwd(), 'public', 'assets');
 const CUSTOM_ASSET_DIR = path.resolve(PUBLIC_ASSETS_DIR, 'custom');
 
-const BG_CANDIDATES = ['background.png', 'background.jpg', 'background.jpeg', 'background.webp', 'background.svg'];
+const DESKTOP_BG_CANDIDATES = [
+  'background.png',
+  'background.jpg',
+  'background.jpeg',
+  'background.webp',
+  'background.svg',
+];
+
+const MOBILE_BG_CANDIDATES = [
+  'mobile_background.png',
+  'mobile_background.jpg',
+  'mobile_background.jpeg',
+  'mobile_background.webp',
+  'mobile_background.svg',
+];
+
 const TROPHY_CANDIDATES = [
   'trophy.png',
   'trophy.jpg',
@@ -49,10 +64,6 @@ function findAsset(candidates: string[]): string | null {
   return null;
 }
 
-function withExtensions(baseName: string): string[] {
-  return [`${baseName}.png`, `${baseName}.jpg`, `${baseName}.jpeg`, `${baseName}.webp`];
-}
-
 async function bootstrap() {
   const app = express();
   const httpServer = http.createServer(app);
@@ -70,20 +81,10 @@ async function bootstrap() {
   });
 
   app.get('/api/custom-assets', (_req, res) => {
-    const defaultBg = findAsset(BG_CANDIDATES);
-    const roomBg = findAsset(withExtensions('room')) ?? defaultBg;
-
     res.json({
-      backgroundUrl: defaultBg,
+      backgroundUrl: findAsset(DESKTOP_BG_CANDIDATES),
+      mobileBackgroundUrl: findAsset(MOBILE_BG_CANDIDATES),
       trophyUrl: findAsset(TROPHY_CANDIDATES),
-      backgrounds: {
-        lobby: roomBg,
-        room: roomBg,
-        caro: findAsset(withExtensions('caro')),
-        quickEyes: findAsset(withExtensions('number')),
-        planeShooter: findAsset(withExtensions('plane')),
-        dots: findAsset(withExtensions('dots')),
-      },
     });
   });
 
