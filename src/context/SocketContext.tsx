@@ -4,6 +4,7 @@ import type {
   CaroConfig,
   EmojiReactionEvent,
   GameType,
+  PlanePlacement,
   QuickEyesConfig,
   Room,
   RoomConfig,
@@ -59,7 +60,13 @@ interface SocketContextValue {
   startQuickEyes: (config?: Partial<QuickEyesConfig>) => void;
   tapQuickEyes: (value: number) => void;
   rematchQuickEyes: (config?: Partial<QuickEyesConfig>) => void;
+  myPlaneLayout: PlanePlacement[];
   startPlaneShooter: () => void;
+  randomizePlaneLayout: () => void;
+  setPlaneLayout: (planes: PlanePlacement[]) => void;
+  setPlaneReady: (ready: boolean) => void;
+  firePlaneShot: (coord: string) => void;
+  rematchPlaneShooter: () => void;
 }
 
 const SocketContext = createContext<SocketContextValue | null>(null);
@@ -78,6 +85,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     playerName?: string;
   } | null>(null);
   const [lastMistake, setLastMistake] = useState<MistakeNotification | null>(null);
+  const [myPlaneLayout, setMyPlaneLayout] = useState<PlanePlacement[]>([]);
 
   const socketRef = useRef<Socket | null>(null);
   const roomRef = useRef<Room | null>(null);
@@ -176,6 +184,12 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         setLastMistake({ ...payload, timestamp: Date.now() });
       }
     );
+
+    socket.on('planeShooter:myLayout', (payload: { planes: PlanePlacement[] }) => {
+      if (Array.isArray(payload?.planes)) {
+        setMyPlaneLayout(payload.planes);
+      }
+    });
 
     return () => {
       socket.disconnect();
@@ -290,6 +304,27 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     socketRef.current?.emit('planeShooter:start');
   }, []);
 
+  const randomizePlaneLayout = useCallback(() => {
+    socketRef.current?.emit('planeShooter:randomize');
+  }, []);
+
+  const setPlaneLayout = useCallback((planes: PlanePlacement[]) => {
+    setMyPlaneLayout(planes);
+    socketRef.current?.emit('planeShooter:setLayout', { planes });
+  }, []);
+
+  const setPlaneReady = useCallback((ready: boolean) => {
+    socketRef.current?.emit('planeShooter:setReady', { ready });
+  }, []);
+
+  const firePlaneShot = useCallback((coord: string) => {
+    socketRef.current?.emit('planeShooter:fire', { coord });
+  }, []);
+
+  const rematchPlaneShooter = useCallback(() => {
+    socketRef.current?.emit('planeShooter:rematch');
+  }, []);
+
   const clearSystemNotice = useCallback(() => setSystemNotice(null), []);
 
   return (
@@ -318,7 +353,13 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         startQuickEyes,
         tapQuickEyes,
         rematchQuickEyes,
+        myPlaneLayout,
         startPlaneShooter,
+        randomizePlaneLayout,
+        setPlaneLayout,
+        setPlaneReady,
+        firePlaneShot,
+        rematchPlaneShooter,
       }}
     >
       {children}
