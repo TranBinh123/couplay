@@ -127,16 +127,6 @@ Vì Vercel Serverless không giữ kết nối WebSocket dài hạn cho Socket.I
 
 ---
 
-## 5. Hướng Dẫn Mở Rộng Khi Thêm Game "Bắn Máy Bay" Sau Này
+## 5. Trạng Thái Game Bắn Máy Bay
 
-Kiến trúc hiện tại đã cô lập sẵn từng game theo dạng module độc lập:
-
-1. **Shared Types (`shared/types.ts`)**:
-   - Mở rộng `PlaneShooterState` với tọa độ 2 máy bay, danh sách đạn, kẻ địch, điểm số và máu.
-2. **Backend Socket Module (`server/sockets/planeShooter.socket.ts`)**:
-   - Đã được đăng ký sẵn trong `registerSockets.ts`.
-   - Thêm game loop (`setInterval` 30–60fps lưu qua `roomManager.registerGameTimer` hoặc map riêng để tự dọn dẹp khi rời phòng) và các sự kiện như `planeShooter:move`, `planeShooter:shoot`, phát `planeShooter:tick` về phòng.
-3. **Frontend Component (`src/games/PlaneShooter/PlaneShooterGame.tsx`)**:
-   - Thay thế màn hình Coming Soon bằng `<canvas>` (hoặc `react-konva`) nhận state từ `useSocket()`, hỗ trợ điều khiển bàn phím trên desktop và kéo ngón tay trên mobile.
-4. **Game Registry (`src/games/registry.ts`)**:
-   - Đổi `planeShooter.available` từ `false` thành `true` và cập nhật mô tả trong `src/i18n/translations.ts`.
+Game **Bắn Máy Bay** đã có component frontend, logic dùng chung, socket backend và đã được đăng ký trong hệ thống. Vì vậy, game được hiển thị như một lựa chọn đang hoạt động trong Room Hub; không còn gắn nhãn Coming Soon.
