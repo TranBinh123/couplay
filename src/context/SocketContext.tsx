@@ -130,7 +130,9 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   useEffect(() => {
     const socketUrl = import.meta.env.VITE_SOCKET_URL || undefined;
     const socket = io(socketUrl, {
-      transports: ['websocket', 'polling'],
+      // Start with polling so the app remains connected if the WebSocket upgrade is rejected.
+      // Socket.IO will still attempt to upgrade to WebSocket automatically.
+      transports: ['polling', 'websocket'],
       reconnection: true,
       reconnectionAttempts: Infinity,
       reconnectionDelay: 600,
@@ -164,7 +166,8 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setConnectionStatus('reconnecting');
     });
 
-    socket.on('connect_error', () => {
+    socket.on('connect_error', (error) => {
+      console.error('[Couplay Socket.IO] Connection failed:', error.message, error);
       setConnectionStatus('disconnected');
     });
 
