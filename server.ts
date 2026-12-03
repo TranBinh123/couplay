@@ -98,6 +98,19 @@ async function bootstrap() {
     pingInterval: 10000,
   });
 
+  // Log Engine.IO handshake/transport errors so Render Logs can reveal why
+  // a polling or WebSocket connection is rejected (for example, HTTP 403).
+  io.engine.on('connection_error', (err) => {
+    console.error('[Couplay Engine.IO] connection_error', {
+      code: err.code,
+      message: err.message,
+      context: err.context,
+      url: err.req.url,
+      origin: err.req.headers.origin,
+      transport: err.req.headers['sec-websocket-protocol'] || err.req.headers.upgrade,
+    });
+  });
+
   registerSockets(io);
 
   if (!isProduction) {
