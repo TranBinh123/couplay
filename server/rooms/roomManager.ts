@@ -146,7 +146,13 @@ class RoomManager {
     if (partial.quickEyes !== undefined && !this.isValidQuickEyesConfig(partial.quickEyes, room.config.quickEyes.gridSize)) return null;
     if (partial.selectedGame !== undefined) room.config.selectedGame = partial.selectedGame;
     if (partial.caro) room.config.caro = { ...room.config.caro, ...partial.caro };
-    if (partial.quickEyes) room.config.quickEyes = { ...room.config.quickEyes, ...partial.quickEyes };
+    if (partial.quickEyes) {
+      const merged = { ...room.config.quickEyes, ...partial.quickEyes };
+      // Shrinking the grid without sending targetCount must not leave more targets than cells.
+      const capacity = merged.gridSize * merged.gridSize;
+      merged.targetCount = Math.max(1, Math.min(merged.targetCount, capacity));
+      room.config.quickEyes = merged;
+    }
     return room;
   }
 
@@ -162,7 +168,7 @@ class RoomManager {
 
   public markDisconnected(
     socketId: string,
-    onGraceExpired: (room: Room | null, removedPlayerId: string) => void
+    onGraceExpired: (room: Room | null, removedPlayerId: string, roomCode: string) => void
   ): { room: Room; player: Player } | null {
     const code = this.socketToRoom.get(socketId);
     if (!code) return null;
@@ -191,7 +197,7 @@ class RoomManager {
       if (!target || target.connected) return;
 
       const updated = this.removePlayerFromRoom(code, player.id);
-      onGraceExpired(updated, player.id);
+      onGraceExpired(updated, player.id, code);
     }, RECONNECT_GRACE_MS);
 
     this.graceTimers.set(timerKey, timer);

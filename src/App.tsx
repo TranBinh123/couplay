@@ -42,12 +42,12 @@ const AppShell: React.FC = () => {
   };
 
   return (
-    <div className="relative min-h-screen text-[#111217]">
+    <div className="relative min-h-dvh text-[#111217]">
       <ScenicBackdrop
         backgroundUrl={backgroundUrl}
         mobileBackgroundUrl={mobileBackgroundUrl}
       />
-      <div className="relative z-10 min-h-screen">
+      <div className="relative z-10 min-h-dvh">
         <Navbar />
         <ConnectionBanner />
         {renderContent()}

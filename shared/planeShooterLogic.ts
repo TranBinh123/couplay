@@ -8,6 +8,8 @@ import type {
 export const PLANE_GRID_SIZE = 10;
 export const PLANE_COUNT = 3;
 export const PLANE_CELL_COUNT = 10;
+/** Seconds each player has to fire. If it runs out, the turn passes to the opponent. */
+export const PLANE_TURN_SECONDS = 30;
 
 export const COL_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'] as const;
 export const ORIENTATIONS: PlaneOrientation[] = ['N', 'E', 'S', 'W'];
@@ -101,11 +103,24 @@ export function isPlaneWithinBounds(plane: PlanePlacement): boolean {
  */
 export function validateFleetPlacement(planes: PlanePlacement[]): {
   valid: boolean;
-  reason?: 'COUNT' | 'OUT_OF_BOUNDS' | 'OVERLAP';
+  reason?: 'COUNT' | 'INVALID' | 'OUT_OF_BOUNDS' | 'OVERLAP';
   overlappingKeys?: Set<string>;
 } {
   if (!Array.isArray(planes) || planes.length !== PLANE_COUNT) {
     return { valid: false, reason: 'COUNT' };
+  }
+
+  // Untrusted input: string coordinates would make row/col arithmetic concatenate
+  // instead of add, so reject anything that is not an integer on the board.
+  const typesOk = planes.every(
+    (p) =>
+      !!p &&
+      Number.isInteger(p.centerRow) &&
+      Number.isInteger(p.centerCol) &&
+      ORIENTATIONS.includes(p.orientation)
+  );
+  if (!typesOk) {
+    return { valid: false, reason: 'INVALID' };
   }
 
   const seen = new Set<string>();

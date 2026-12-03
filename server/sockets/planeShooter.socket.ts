@@ -2,6 +2,7 @@ import type { Server, Socket } from 'socket.io';
 import {
   evaluateShotAgainstFleet,
   generateRandomFleet,
+  PLANE_TURN_SECONDS,
   parseCoord,
   toCoord,
   validateFleetPlacement,
@@ -13,6 +14,7 @@ import type {
   Room,
 } from '../../shared/types';
 import { roomManager } from '../rooms/roomManager';
+import { emitRoomState } from './socketUtils';
 
 // Server-private secret fleet layouts per roomCode -> playerId -> PlanePlacement[]
 // Never included in broadcast room:state until phase === 'finished' (anti-cheat).
@@ -29,6 +31,25 @@ export function getPlaneShooterSecretLayout(
   playerId: string
 ): PlanePlacement[] | null {
   return secretLayoutsByRoom.get(roomCode)?.[playerId] ?? null;
+}
+
+/**
+ * (Re)starts the per-turn clock for the current shooter. When it runs out the
+ * turn passes to the opponent, so an idle player cannot stall the match.
+ */
+function schedulePlaneTurn(io: Server, room: Room, ps: PlaneShooterState): void {
+  roomManager.clearGameTimers(room.code);
+  ps.turnDeadline = Date.now() + PLANE_TURN_SECONDS * 1000;
+  const timer = setTimeout(() => {
+    // Ignore if the match moved on (finished, rematched, or room reset).
+    if (room.game?.type !== 'planeShooter' || room.game.data !== ps || ps.phase !== 'playing') return;
+    const next = room.players.find((p) => p.id !== ps.currentTurnPlayerId);
+    if (!next) return;
+    ps.currentTurnPlayerId = next.id;
+    schedulePlaneTurn(io, room, ps);
+    emitRoomState(io, room);
+  }, PLANE_TURN_SECONDS * 1000);
+  roomManager.registerGameTimer(room.code, timer);
 }
 
 export function startPlaneShooterMatch(io: Server, room: Room): void {
@@ -69,6 +90,8 @@ export function startPlaneShooterMatch(io: Server, room: Room): void {
     lastEvent: null,
     winner: null,
     revealedLayoutsByPlayerId: null,
+    turnDeadline: null,
+    serverNow: Date.now(),
   };
 
   room.config.selectedGame = 'planeShooter';
@@ -78,7 +101,7 @@ export function startPlaneShooterMatch(io: Server, room: Room): void {
   // Send each player ONLY their own secret layout
   io.to(p1.socketId).emit('planeShooter:myLayout', { planes: layout1 });
   io.to(p2.socketId).emit('planeShooter:myLayout', { planes: layout2 });
-  io.to(room.code).emit('room:state', room);
+  emitRoomState(io, room);
 }
 
 export function registerPlaneShooterSocket(io: Server, socket: Socket): void {
@@ -86,7 +109,8 @@ export function registerPlaneShooterSocket(io: Server, socket: Socket): void {
     const room = roomManager.getRoomBySocket(socket.id);
     if (!room) return;
     const player = roomManager.getPlayerBySocket(room, socket.id);
-    if (!player || player.role !== 'host' || room.players.length < 2) return;
+    // Starting is only allowed from the waiting room, never over a match in progress.
+    if (!player || player.role !== 'host' || room.players.length < 2 || room.status !== 'waiting') return;
 
     startPlaneShooterMatch(io, room);
   });
@@ -158,9 +182,10 @@ export function registerPlaneShooterSocket(io: Server, socket: Socket): void {
       const starter =
         room.players.find((p) => p.role === room.caroFirstRole) ?? room.players[0];
       ps.currentTurnPlayerId = starter.id;
+      schedulePlaneTurn(io, room, ps);
     }
 
-    io.to(room.code).emit('room:state', room);
+    emitRoomState(io, room);
   });
 
   const handleFire = (payload: { coord: string }) => {
@@ -233,6 +258,8 @@ export function registerPlaneShooterSocket(io: Server, socket: Socket): void {
       ps.phase = 'finished';
       ps.winner = shooter.id;
       ps.currentTurnPlayerId = null;
+      ps.turnDeadline = null;
+      roomManager.clearGameTimers(room.code);
       shooter.score += 1;
       room.status = 'finished';
       room.caroFirstRole = room.caroFirstRole === 'host' ? 'guest' : 'host';
@@ -243,17 +270,20 @@ export function registerPlaneShooterSocket(io: Server, socket: Socket): void {
     } else {
       // Hit or miss ALWAYS switches turn
       ps.currentTurnPlayerId = target.id;
+      schedulePlaneTurn(io, room, ps);
     }
 
-    io.to(room.code).emit('room:state', room);
+    emitRoomState(io, room);
   };
 
   socket.on('planeShooter:fire', handleFire);
-  socket.on('FIRE', handleFire);
 
+  // Rematch only after the match ended, and only by the host.
   socket.on('planeShooter:rematch', () => {
     const room = roomManager.getRoomBySocket(socket.id);
-    if (!room || room.players.length < 2) return;
+    if (!room || room.players.length < 2 || room.status !== 'finished') return;
+    const player = roomManager.getPlayerBySocket(room, socket.id);
+    if (!player || player.role !== 'host') return;
     startPlaneShooterMatch(io, room);
   });
 }

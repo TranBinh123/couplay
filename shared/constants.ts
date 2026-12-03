@@ -1,6 +1,7 @@
 import type {
   CaroConfig,
   CaroSize,
+  GameType,
   QuickEyesConfig,
   QuickEyesGridSize,
   RoomConfig,
@@ -56,3 +57,14 @@ export const DEFAULT_ROOM_CONFIG: RoomConfig = {
   caro: DEFAULT_CARO_CONFIG,
   quickEyes: DEFAULT_QUICK_EYES_CONFIG,
 };
+
+/** Placeholder sent to clients in place of values they must not know (hidden mode). */
+export const HIDDEN_VALUE = -1;
+/** Penalty lockout after a wrong tap in 'plus1s' mode. Server sends this to the client. */
+export const QUICK_EYES_PLUS_ONE_LOCK_MS = 1000;
+/** How long the next target is shown in Hidden Numbers mode. */
+export const QUICK_EYES_REVEAL_MS = 1000;
+/** Countdown before a Quick Eyes match starts (3-2-1-GO). */
+export const QUICK_EYES_COUNTDOWN_MS = 3200;
+/** Games a room may select. */
+export const ROOM_GAMES: GameType[] = ['caro', 'quickEyes', 'planeShooter'];

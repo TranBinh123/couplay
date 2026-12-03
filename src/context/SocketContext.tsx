@@ -30,10 +30,20 @@ function getOrCreatePlayerId(): string {
 export type ConnectionStatus = 'connected' | 'reconnecting' | 'disconnected';
 
 interface MistakeNotification {
-  value: number;
+  index: number;
+  /** null in hidden mode: the server does not reveal wrong-cell values there. */
+  value: number | null;
   penaltyMode: QuickEyesConfig['penaltyMode'];
   lockDurationMs: number;
   timestamp: number;
+}
+
+interface RevealNotification {
+  index: number;
+  value: number;
+  durationMs: number;
+  /** Increments on every reveal so identical consecutive reveals still trigger effects. */
+  seq: number;
 }
 
 interface SocketContextValue {
@@ -48,6 +58,7 @@ interface SocketContextValue {
   systemNotice: { type: 'partnerLeft' | 'partnerTimeout'; playerName?: string } | null;
   clearSystemNotice: () => void;
   lastMistake: MistakeNotification | null;
+  lastReveal: RevealNotification | null;
   createRoom: (name: string) => Promise<{ ok: boolean; error?: string }>;
   joinRoom: (code: string, name: string) => Promise<{ ok: boolean; error?: string }>;
   leaveRoom: () => void;
@@ -58,7 +69,7 @@ interface SocketContextValue {
   makeCaroMove: (row: number, col: number) => void;
   rematchCaro: (config?: Partial<CaroConfig>) => void;
   startQuickEyes: (config?: Partial<QuickEyesConfig>) => void;
-  tapQuickEyes: (value: number) => void;
+  tapQuickEyes: (index: number) => void;
   rematchQuickEyes: (config?: Partial<QuickEyesConfig>) => void;
   myPlaneLayout: PlanePlacement[];
   startPlaneShooter: () => void;
@@ -85,11 +96,10 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     playerName?: string;
   } | null>(null);
   const [lastMistake, setLastMistake] = useState<MistakeNotification | null>(null);
+  const [lastReveal, setLastReveal] = useState<RevealNotification | null>(null);
   const [myPlaneLayout, setMyPlaneLayout] = useState<PlanePlacement[]>([]);
 
   const socketRef = useRef<Socket | null>(null);
-  const roomRef = useRef<Room | null>(null);
-  roomRef.current = room;
 
   const setNickname = useCallback((name: string) => {
     setNicknameState(name);
@@ -176,12 +186,20 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     socket.on(
       'quickEyes:mistake',
       (payload: {
-        value: number;
+        index: number;
+        value: number | null;
         penaltyMode: QuickEyesConfig['penaltyMode'];
         lockDurationMs: number;
       }) => {
         soundFx.playErrorBuzz();
         setLastMistake({ ...payload, timestamp: Date.now() });
+      }
+    );
+
+    socket.on(
+      'quickEyes:reveal',
+      (payload: { index: number; value: number; durationMs: number }) => {
+        setLastReveal((prev) => ({ ...payload, seq: (prev?.seq ?? 0) + 1 }));
       }
     );
 
@@ -292,8 +310,8 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     socketRef.current?.emit('quickEyes:start', { config });
   }, []);
 
-  const tapQuickEyes = useCallback((value: number) => {
-    socketRef.current?.emit('quickEyes:tap', { value });
+  const tapQuickEyes = useCallback((index: number) => {
+    socketRef.current?.emit('quickEyes:tap', { index });
   }, []);
 
   const rematchQuickEyes = useCallback((config?: Partial<QuickEyesConfig>) => {
@@ -341,6 +359,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         systemNotice,
         clearSystemNotice,
         lastMistake,
+        lastReveal,
         createRoom,
         joinRoom,
         leaveRoom,

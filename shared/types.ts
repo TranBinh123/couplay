@@ -80,9 +80,14 @@ export interface QuickEyesConfig {
 
 export interface QuickEyesPlayerProgress {
   completedCount: number; // how many numbers clicked correctly so far
-  nextTarget: number | null; // next expected number, null if finished
+  /** Grid indexes already tapped correctly. Safe to broadcast (reveals no values). */
+  completedIndexes: number[];
+  /** Next expected number; null when finished; HIDDEN_VALUE (-1) in hidden mode. */
+  nextTarget: number | null;
   mistakes: number;
   penaltySeconds: number;
+  /** Penalty lockout end (server clock). Server-only: stripped before broadcast. */
+  lockedUntil: number;
   finishedAt: number | null; // server timestamp when player tapped final number
   effectiveDurationMs: number | null; // elapsed + penaltySeconds * 1000
 }
@@ -90,7 +95,7 @@ export interface QuickEyesPlayerProgress {
 export interface QuickEyesState {
   config: QuickEyesConfig;
   seed: number;
-  /** Length = gridSize * gridSize. Values 1..targetCount, and null for empty filler cells if targetCount < capacity */
+  /** Length = gridSize * gridSize. Values 1..targetCount, null for filler cells. HIDDEN_VALUE (-1) for every value while hidden mode is active. */
   cells: (number | null)[];
   phase: 'countdown' | 'playing' | 'finished';
   /** Server timestamps (ms) */
@@ -151,6 +156,10 @@ export interface PlaneShooterState {
     remainingAfter: number;
   } | null;
   winner: string | null;
+  /** Turn deadline (server clock, ms). Null outside 'playing'. Turn passes automatically when it expires. */
+  turnDeadline: number | null;
+  /** Server clock when this state was last sent; lets the client sync its clock offset. */
+  serverNow: number;
   /** Populated ONLY when phase === 'finished' so opponents cannot inspect layouts mid-game */
   revealedLayoutsByPlayerId: Record<string, PlanePlacement[]> | null;
 }

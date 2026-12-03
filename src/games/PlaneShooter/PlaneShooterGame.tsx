@@ -76,6 +76,7 @@ export const PlaneShooterGame: React.FC<PlaneShooterGameProps> = ({
     firePlaneShot,
     rematchPlaneShooter,
     backToHub,
+    clockOffsetMs,
   } = useSocket();
 
   const [selectedPlaneIdx, setSelectedPlaneIdx] = useState<number>(0);
@@ -95,6 +96,18 @@ export const PlaneShooterGame: React.FC<PlaneShooterGameProps> = ({
   const isMyTurn =
     planeShooter.phase === 'playing' &&
     planeShooter.currentTurnPlayerId === playerId;
+
+  // Per-turn countdown: server sends the deadline on its own clock; clockOffsetMs maps it to ours.
+  const [clockTick, setClockTick] = useState<number>(() => Date.now());
+  useEffect(() => {
+    if (planeShooter.phase !== 'playing') return;
+    const id = window.setInterval(() => setClockTick(Date.now()), 250);
+    return () => window.clearInterval(id);
+  }, [planeShooter.phase]);
+  const turnSecondsLeft =
+    planeShooter.phase === 'playing' && planeShooter.turnDeadline !== null
+      ? Math.max(0, Math.ceil((planeShooter.turnDeadline - (clockTick + clockOffsetMs)) / 1000))
+      : null;
 
   // Clear local markers when a fresh placement phase begins
   useEffect(() => {
@@ -518,6 +531,9 @@ export const PlaneShooterGame: React.FC<PlaneShooterGameProps> = ({
                   >
                     <Crosshair className="h-4 w-4" />
                     <span>{isMyTurn ? t.planeTurnYou : t.planeTurnPartner}</span>
+                    {turnSecondsLeft !== null && (
+                      <span className="tabular-nums opacity-80">{turnSecondsLeft}s</span>
+                    )}
                   </div>
                 ) : (
                   <div className="text-xs font-extrabold uppercase tracking-wider text-[#EF223C]">

@@ -1,0 +1,1458 @@
+diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/.npmrc couplay-main/.npmrc
+--- orig/couplay-main/.npmrc	1970-01-01 08:00:00.000000000 +0800
++++ couplay-main/.npmrc	2026-12-03 14:40:38.779418902 +0700
+@@ -0,0 +1,2 @@
++# Peer ranges in this lockfile conflict (vite 8 vs esbuild 0.25); npm install fails without this.
++legacy-peer-deps=true
+diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/bun.lock couplay-main/bun.lock
+--- orig/couplay-main/bun.lock	2026-12-03 14:15:33.000000000 +0700
++++ couplay-main/bun.lock	2026-12-03 14:43:09.097943535 +0700
+@@ -5,7 +5,6 @@
+     "": {
+       "name": "react-example",
+       "dependencies": {
+-        "@google/genai": "^2.4.0",
+         "@tailwindcss/vite": "^4.3.3",
+         "@types/cors": "^2.8.19",
+         "@vitejs/plugin-react": "^6.1.1",
+@@ -86,8 +85,6 @@
+ 
+     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.25.12", "", { "os": "win32", "cpu": "x64" }, "sha512-alJC0uCZpTFrSL0CCDjcgleBXPnCrEAhTBILpeAp7M/OFgoqtAetfBzX0xM00MUsVVPpVjlPuMbREqnZCXaTnA=="],
+ 
+-    "@google/genai": ["@google/genai@2.32.0", "", { "dependencies": { "google-auth-library": "^10.3.0", "p-retry": "^4.6.2", "protobufjs": "^7.5.4", "ws": "^8.18.0" }, "peerDependencies": { "@modelcontextprotocol/sdk": "^1.25.2" }, "optionalPeers": ["@modelcontextprotocol/sdk"], "hasInstallScript": true }, "sha512-60c79uXpR0a47bmGqDxbXEBuQUalNmwo5mx5kqb91jIW4FoqpsLSt86DeVhRhtH5+s/16Wqxt3sXzFQn2U1OHQ=="],
+-
+     "@jridgewell/gen-mapping": ["@jridgewell/gen-mapping@0.3.13", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.0", "@jridgewell/trace-mapping": "^0.3.24" } }, "sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA=="],
+ 
+     "@jridgewell/remapping": ["@jridgewell/remapping@2.3.5", "", { "dependencies": { "@jridgewell/gen-mapping": "^0.3.5", "@jridgewell/trace-mapping": "^0.3.24" } }, "sha512-LI9u/+laYG4Ds1TDKSJW2YPrIlcVYOwi2fUC6xB43lueCjgxV4lffOCZCtYFiH6TNOX+tQKXx97T4IKHbhyHEQ=="],
+@@ -100,24 +97,6 @@
+ 
+     "@oxc-project/types": ["@oxc-project/types@0.160.0", "", {}, "sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA=="],
+ 
+-    "@protobufjs/aspromise": ["@protobufjs/aspromise@1.1.2", "", {}, "sha512-j+gKExEuLmKwvz3OgROXtrJ2UG2x8Ch2YZUxahh+s1F2HZ+wAceUNLkvy6zKCPVRkU++ZWQrdxsUeQXmcg4uoQ=="],
+-
+-    "@protobufjs/base64": ["@protobufjs/base64@1.1.2", "", {}, "sha512-AZkcAA5vnN/v4PDqKyMR5lx7hZttPDgClv83E//FMNhR2TMcLUhfRUBHCmSl0oi9zMgDDqRUJkSxO3wm85+XLg=="],
+-
+-    "@protobufjs/codegen": ["@protobufjs/codegen@2.0.5", "", {}, "sha512-zgXFLzW3Ap33e6d0Wlj4MGIm6Ce8O89n/apUaGNB/jx+hw+ruWEp7EwGUshdLKVRCxZW12fp9r40E1mQrf/34g=="],
+-
+-    "@protobufjs/eventemitter": ["@protobufjs/eventemitter@1.1.1", "", {}, "sha512-vW1GmwMZNnL+gMRaovlh9yZX74kc+TTU3FObkkurpMaRtBfLP3ldjS9KQWlwZgraRE0+dheEEoAxdzcJQ8eXZg=="],
+-
+-    "@protobufjs/fetch": ["@protobufjs/fetch@1.1.1", "", { "dependencies": { "@protobufjs/aspromise": "^1.1.1" } }, "sha512-GpptLrs57adMSuHi3VNj0mAF8dwh36LMaYF6XyJ6JMWlVsc+t42tm1HSEDmOs3A8fC9yyeisgLhsTVQokOZ0zw=="],
+-
+-    "@protobufjs/float": ["@protobufjs/float@1.0.2", "", {}, "sha512-Ddb+kVXlXst9d+R9PfTIxh1EdNkgoRe5tOX6t01f1lYWOvJnSPDBlG241QLzcyPdoNTsblLUdujGSE4RzrTZGQ=="],
+-
+-    "@protobufjs/path": ["@protobufjs/path@1.1.2", "", {}, "sha512-6JOcJ5Tm08dOHAbdR3GrvP+yUUfkjG5ePsHYczMFLq3ZmMkAD98cDgcT2iA1lJ9NVwFd4tH/iSSoe44YWkltEA=="],
+-
+-    "@protobufjs/pool": ["@protobufjs/pool@1.1.0", "", {}, "sha512-0kELaGSIDBKvcgS4zkjz1PeddatrjYcmMWOlAuAPwAeccUrPHdUqo/J6LiymHHEiJT5NrF1UVwxY14f+fy4WQw=="],
+-
+-    "@protobufjs/utf8": ["@protobufjs/utf8@1.1.2", "", {}, "sha512-b1UQwcEZ4yCnMCD8DAL1VlbvBJE9/IX4FTIp7BG1xYpf29SLazLSrqUkj4w7Y5y7cCVP6E5tcqqcI0xemPkHug=="],
+-
+     "@rolldown/binding-android-arm-eabi": ["@rolldown/binding-android-arm-eabi@1.3.4", "", { "os": "android", "cpu": "arm" }, "sha512-xCW8CkL/ualx/SbYqeG9iK87lJCZGDQ0soE+kaORJ0Bd+pHALyE4qK7BStmEAyYWLEzZ3/biSIpA6/7GDFvzIg=="],
+ 
+     "@rolldown/binding-android-arm64": ["@rolldown/binding-android-arm64@1.3.4", "", { "os": "android", "cpu": "arm64" }, "sha512-5lifIO+b/prcM9sx/bkPN4w6UEToEfQ3gjhx0+0neuL+dkYskI792CfAq03T51jc8JFcaYXs2hi3l8RjiH/VWQ=="],
+@@ -208,8 +187,6 @@
+ 
+     "@types/react-dom": ["@types/react-dom@19.3.0", "", { "peerDependencies": { "@types/react": "^19.3.0" } }, "sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q=="],
+ 
+-    "@types/retry": ["@types/retry@0.12.0", "", {}, "sha512-wWKOClTTiizcZhXnPY4wikVAwmdYHp8q6DmC+EJUzAMsycb7HB32Kh9RN4+0gExjmPmZSAQjgURXIGATPegAvA=="],
+-
+     "@types/send": ["@types/send@0.17.6", "", { "dependencies": { "@types/mime": "^1", "@types/node": "*" } }, "sha512-Uqt8rPBE8SY0RK8JB1EzVOIZ32uqy8HwdxCnoCOsYrvnswqmFZ/k+9Ikidlk/ImhsdvBsloHbAlewb2IEBV/Og=="],
+ 
+     "@types/serve-static": ["@types/serve-static@1.15.10", "", { "dependencies": { "@types/http-errors": "*", "@types/node": "*", "@types/send": "<1" } }, "sha512-tRs1dB+g8Itk72rlSI2ZrW6vZg0YrLI81iQSTkMmOqnqCaNr/8Ek4VwWcN5vZgCYWbg/JJSGBlUaYGAOP73qBw=="],
+@@ -260,24 +237,16 @@
+ 
+     "accepts": ["accepts@1.3.8", "", { "dependencies": { "mime-types": "~2.1.34", "negotiator": "0.6.3" } }, "sha512-PYAthTa2m2VKxuvSD3DPC/Gy+U+sOA1LAuT8mkmRuvw+NACSaeXEQ+NHcVF7rONl6qcaxV3Uuemwawk+7+SJLw=="],
+ 
+-    "agent-base": ["agent-base@7.1.4", "", {}, "sha512-MnA+YT8fwfJPgBx3m60MNqakm30XOkyIoH1y6huTQvC0PwZG7ki8NacLBcrPbNoo8vEZy7Jpuk7+jMO+CUovTQ=="],
+-
+     "array-flatten": ["array-flatten@1.1.1", "", {}, "sha512-PCVAQswWemu6UdxsDFFX/+gVeYqKAod3D3UVm91jHwynguOwAvYPhx8nNlM++NqRcK6CxxpUafjmhIdKiHibqg=="],
+ 
+     "autoprefixer": ["autoprefixer@10.7.1", "", { "dependencies": { "browserslist": "^4.29.6", "caniuse-lite": "^1.0.30001828", "fraction.js": "^5.3.4", "picocolors": "^1.1.1", "postcss-value-parser": "^4.2.0" }, "peerDependencies": { "postcss": "^8.1.0" }, "bin": { "autoprefixer": "bin/autoprefixer" } }, "sha512-31gytPEDUG/d6BMWYKP32EyyLmA0fxcR1sRuLsaOXrxq4qNVFcRLx9SUuWRqqoNzpynlxcyDHvCuOMjnWNJ9mQ=="],
+ 
+-    "base64-js": ["base64-js@1.5.1", "", {}, "sha512-AKpaYlHn8t4SVbOHCy+b5+KKgvR4vrsD8vbvrbiQJps7fKDTkjkDry6ji0rUJjC0kzbNePLwzxq8iypo41qeWA=="],
+-
+     "baseline-browser-mapping": ["baseline-browser-mapping@2.11.41", "", { "bin": { "baseline-browser-mapping": "dist/cli.cjs" } }, "sha512-yjL/sZCpbpL0ocwmrUe1YFUelyMcifcByF4UYCBDyubFXQRs3lUjo9VoPKdjoFFhmzLAAGNJb1GBBCQJ6B4eyg=="],
+ 
+-    "bignumber.js": ["bignumber.js@9.3.1", "", {}, "sha512-Ko0uX15oIUS7wJ3Rb30Fs6SkVbLmPBAKdlm7q9+ak9bbIeFf0MwuBsQV6z7+X768/cHsfg+WlysDWJcmthjsjQ=="],
+-
+     "body-parser": ["body-parser@1.20.9", "", { "dependencies": { "bytes": "~3.1.2", "content-type": "~1.0.5", "debug": "2.6.9", "depd": "2.0.0", "destroy": "~1.2.0", "http-errors": "~2.0.1", "iconv-lite": "~0.4.24", "on-finished": "~2.4.1", "qs": "~6.16.0", "raw-body": "~2.5.3", "type-is": "~1.6.18", "unpipe": "~1.0.0" } }, "sha512-FISIQxV5u91Y9gvuFq3q/tA/qTqLJn3AhRcEvyozyhJTh5OBFFtv827AdHU7Rbyct4r+Ba1/99oFa1Y3yuFsdw=="],
+ 
+     "browserslist": ["browserslist@4.29.6", "", { "dependencies": { "baseline-browser-mapping": "^2.11.37", "caniuse-lite": "^1.0.30001826", "electron-to-chromium": "^1.5.486", "node-releases": "^2.0.64", "update-browserslist-db": "^1.4.0" }, "bin": { "browserslist": "cli.js" } }, "sha512-CmVVIQ3RVc5HxYEc9X84GvxK/C8C1wH8TlKAiO7uTxF8PDwt7r8t9Qk3J9NkMOVzX5O/HbLv3yzxZg9HPrnI9w=="],
+ 
+-    "buffer-equal-constant-time": ["buffer-equal-constant-time@1.0.1", "", {}, "sha512-zRpUiDwd/xk6ADqPMATG8vc9VPrkck7T07OIx0gnjmJAnHnTVXNQG3vfvWNuiZIkwu9KrKdA1iJKfsfTVxE6NA=="],
+-
+     "bytes": ["bytes@3.1.2", "", {}, "sha512-/Nf7TyzTx6S3yRJObOAV7956r8cr2+Oj8AC5dt8wSP3BQAoeX58NoHyCU8P8zGkNXStjTSi6fzO6F0pBdcYbEg=="],
+ 
+     "call-bind-apply-helpers": ["call-bind-apply-helpers@1.0.2", "", { "dependencies": { "es-errors": "^1.3.0", "function-bind": "^1.1.2" } }, "sha512-Sp1ablJ0ivDkSzjcaJdxEunN5/XvksFJ2sMBFfq6x0ryhQV/2b/KwFe21cMpmHtPOSij8K99/wSfoEuTObmuMQ=="],
+@@ -298,8 +267,6 @@
+ 
+     "csstype": ["csstype@3.2.4", "", {}, "sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ=="],
+ 
+-    "data-uri-to-buffer": ["data-uri-to-buffer@4.0.1", "", {}, "sha512-0R9ikRb668HB7QDxT1vkpuUBtqc53YyAwMwGeUFKRojY/NWKvdZ+9UYtRfGmhqNbRkTSVpMbmyhXipFFv2cb/A=="],
+-
+     "debug": ["debug@2.6.9", "", { "dependencies": { "ms": "2.0.0" } }, "sha512-bC7ElrdJaJnPbAP+1EotYvqZsb3ecl5wi6Bfi6BJTUcNowp6cvspg0jXznRTKDjm/E7AdgFBVeAPVMNcKGsHMA=="],
+ 
+     "depd": ["depd@2.0.0", "", {}, "sha512-g7nH6P6dyDioJogAAGprGpCtVImJhpPk/roCzdb3fIh61/s/nPsfR6onyMwkCAR/OlC3yBC0lESvUoQEAssIrw=="],
+@@ -312,8 +279,6 @@
+ 
+     "dunder-proto": ["dunder-proto@1.0.1", "", { "dependencies": { "call-bind-apply-helpers": "^1.0.1", "es-errors": "^1.3.0", "gopd": "^1.2.0" } }, "sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A=="],
+ 
+-    "ecdsa-sig-formatter": ["ecdsa-sig-formatter@1.0.11", "", { "dependencies": { "safe-buffer": "^5.0.1" } }, "sha512-nagl3RYrbNv6kQkeJIpt6NJZy8twLB/2vtz6yN9Z4vRKHN4/QZJIEbqohALSgwKdnksuY3k5Addp5lg8sVoVcQ=="],
+-
+     "ee-first": ["ee-first@1.1.1", "", {}, "sha512-WMwm9LhRUo+WUaRN+vRuETqG89IgZphVSNkdFgeb6sS/E4OrDIN7t48CAewSHXc6C8lefD8KKfr5vY61brQlow=="],
+ 
+     "electron-to-chromium": ["electron-to-chromium@1.5.496", "", {}, "sha512-4sf4mO47X5zvV2sdcuxiI2JCk7isjijaim3YGhl3bleY+fOf7dvua8Ucg889v3htWk8bP3T2+eYVxx9bUGTvPQ=="],
+@@ -344,16 +309,10 @@
+ 
+     "express": ["express@4.22.3", "", { "dependencies": { "accepts": "~1.3.8", "array-flatten": "1.1.1", "body-parser": "~1.20.5", "content-disposition": "~0.5.4", "content-type": "~1.0.4", "cookie": "~0.7.1", "cookie-signature": "~1.0.6", "debug": "2.6.9", "depd": "2.0.0", "encodeurl": "~2.0.0", "escape-html": "~1.0.3", "etag": "~1.8.1", "finalhandler": "~1.3.1", "fresh": "~0.5.2", "http-errors": "~2.0.0", "merge-descriptors": "1.0.3", "methods": "~1.1.2", "on-finished": "~2.4.1", "parseurl": "~1.3.3", "path-to-regexp": "~0.1.13", "proxy-addr": "~2.0.7", "qs": "~6.16.0", "range-parser": "~1.2.1", "safe-buffer": "5.2.1", "send": "~0.19.0", "serve-static": "~1.16.2", "setprototypeof": "1.2.0", "statuses": "~2.0.1", "type-is": "~1.6.18", "utils-merge": "1.0.1", "vary": "~1.1.2" } }, "sha512-Bdcs4+3qlpVlx2NRn6fgX2Ue2/gGRaPeawebgclM0ERSCqDpA+owF1fdPwjJUTAJWMTuAaxjDf+hzb0/4eKvvw=="],
+ 
+-    "extend": ["extend@3.0.2", "", {}, "sha512-fjquC59cD7CyW6urNXK0FBufkZcoiGG80wTuPujX590cB5Ttln20E2UB4S/WARVqhXffZl2LNgS+gQdPIIim/g=="],
+-
+     "fdir": ["fdir@6.5.0", "", { "peerDependencies": { "picomatch": "^3 || ^4" }, "optionalPeers": ["picomatch"] }, "sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg=="],
+ 
+-    "fetch-blob": ["fetch-blob@3.2.0", "", { "dependencies": { "node-domexception": "^1.0.0", "web-streams-polyfill": "^3.0.3" } }, "sha512-7yAQpD2UMJzLi1Dqv7qFYnPbaPx7ZfFK6PiIxQ4PfkGPyNyl2Ugx+a/umUonmKqjhM4DnfbMvdX6otXq83soQQ=="],
+-
+     "finalhandler": ["finalhandler@1.3.2", "", { "dependencies": { "debug": "2.6.9", "encodeurl": "~2.0.0", "escape-html": "~1.0.3", "on-finished": "~2.4.1", "parseurl": "~1.3.3", "statuses": "~2.0.2", "unpipe": "~1.0.0" } }, "sha512-aA4RyPcd3badbdABGDuTXCMTtOneUCAYH/gxoYRTZlIJdF0YPWuGqiAsIrhNnnqdXGswYk6dGujem4w80UJFhg=="],
+ 
+-    "formdata-polyfill": ["formdata-polyfill@4.0.10", "", { "dependencies": { "fetch-blob": "^3.1.2" } }, "sha512-buewHzMvYL29jdeQTVILecSaZKnt/RJWjoZCF5OW60Z67/GmSLBkOFM7qh1PI3zFNtJbaZL5eQu1vLfazOwj4g=="],
+-
+     "forwarded": ["forwarded@0.2.0", "", {}, "sha512-buRG0fpBtRHSTCOASe6hD258tEubFoRLb4ZNA6NxMVHNw2gOcwHo9wyablzMzOA5z9xA9L1KNjk/Nt6MT9aYow=="],
+ 
+     "fraction.js": ["fraction.js@5.3.4", "", {}, "sha512-1X1NTtiJphryn/uLQz3whtY6jK3fTqoE3ohKs0tT+Ujr1W59oopxmoEh7Lu5p6vBaPbgoM0bzveAW4Qi5RyWDQ=="],
+@@ -366,18 +325,10 @@
+ 
+     "function-bind": ["function-bind@1.1.2", "", {}, "sha512-7XHNxH7qX9xG5mIwxkhumTox/MIRNcOgDrxWsMt2pAr23WHp6MrRlN7FBSFpCpr+oVO0F744iUgR82nJMfG2SA=="],
+ 
+-    "gaxios": ["gaxios@7.3.1", "", { "dependencies": { "extend": "^3.0.2", "https-proxy-agent": "^7.0.1", "node-fetch": "^3.3.2" } }, "sha512-kB3rzJV7d9juLZh8/56QTXCwQfxyhdOMdyYk1HdQKFtF8TJTDTZQJtixWIwXdE9Jji91mC41DUNpjleo4L4eAQ=="],
+-
+-    "gcp-metadata": ["gcp-metadata@8.1.2", "", { "dependencies": { "gaxios": "^7.0.0", "google-logging-utils": "^1.0.0", "json-bigint": "^1.0.0" } }, "sha512-zV/5HKTfCeKWnxG0Dmrw51hEWFGfcF2xiXqcA3+J90WDuP0SvoiSO5ORvcBsifmx/FoIjgQN3oNOGaQ5PhLFkg=="],
+-
+     "get-intrinsic": ["get-intrinsic@1.3.0", "", { "dependencies": { "call-bind-apply-helpers": "^1.0.2", "es-define-property": "^1.0.1", "es-errors": "^1.3.0", "es-object-atoms": "^1.1.1", "function-bind": "^1.1.2", "get-proto": "^1.0.1", "gopd": "^1.2.0", "has-symbols": "^1.1.0", "hasown": "^2.0.2", "math-intrinsics": "^1.1.0" } }, "sha512-9fSjSaos/fRIVIp+xSJlE6lfwhES7LNtKaCBIamHsjr2na1BiABJPo0mOjjz8GJDURarmCPGqaiVg5mfjb98CQ=="],
+ 
+     "get-proto": ["get-proto@1.0.1", "", { "dependencies": { "dunder-proto": "^1.0.1", "es-object-atoms": "^1.0.0" } }, "sha512-sTSfBjoXBp89JvIKIefqw7U2CCebsc74kiY6awiGogKtoSGbgjYE/G/+l9sF3MWFPNc9IcoOC4ODfKHfxFmp0g=="],
+ 
+-    "google-auth-library": ["google-auth-library@10.9.1", "", { "dependencies": { "base64-js": "^1.3.0", "ecdsa-sig-formatter": "^1.0.11", "gaxios": "^7.1.4", "gcp-metadata": "8.1.2", "google-logging-utils": "1.1.3", "jws": "^4.0.0" } }, "sha512-i1ydyHrqcIxXkWh/uBmVkzCvIuq5yiK2ATndIe5XxKholrG/MTYP9xGYka4sQhrbIAgGjL2B6NOE7rFaiF3fXw=="],
+-
+-    "google-logging-utils": ["google-logging-utils@1.1.3", "", {}, "sha512-eAmLkjDjAFCVXg7A1unxHsLf961m6y17QFqXqAXGj/gVkKFrEICfStRfwUlGNfeCEjNRa32JEWOUTlYXPyyKvA=="],
+-
+     "gopd": ["gopd@1.2.0", "", {}, "sha512-ZUKRh6/kUFoAiTAtTYPZJ3hw9wNxx+BIBOijnlG9PnrJsCcSjs1wyyD6vJpaYtgnzDrKYRSqf3OO6Rfa93xsRg=="],
+ 
+     "graceful-fs": ["graceful-fs@4.2.12", "", {}, "sha512-iuyGF2E4oafQfPsRrG2wtY2ILupMhvtdrhzrxB+0VcjsPpSPttpfYdjnGFGsTi5MaJFjI1jOKHPQ6UTbTj9TAw=="],
+@@ -388,8 +339,6 @@
+ 
+     "http-errors": ["http-errors@2.0.1", "", { "dependencies": { "depd": "~2.0.0", "inherits": "~2.0.4", "setprototypeof": "~1.2.0", "statuses": "~2.0.2", "toidentifier": "~1.0.1" } }, "sha512-4FbRdAX+bSdmo4AUFuS0WNiPz8NgFt+r8ThgNWmlrjQjt1Q7ZR9+zTlce2859x4KSXrwIsaeTqDoKQmtP8pLmQ=="],
+ 
+-    "https-proxy-agent": ["https-proxy-agent@7.0.6", "", { "dependencies": { "agent-base": "^7.1.2", "debug": "4" } }, "sha512-vK9P5/iUfdl95AI+JVyUuIcVtd4ofvtrOr3HNtM2yxC9bnMbEdp3x01OhQNnjb8IJYi38VlTE3mBXwcfvywuSw=="],
+-
+     "iconv-lite": ["iconv-lite@0.4.24", "", { "dependencies": { "safer-buffer": ">= 2.1.2 < 3" } }, "sha512-v3MXnZAcvnywkTUEZomIActle7RXXeedOR31wwl7VlyoXO4Qi9arvSenNQWne1TcRwhCL1HwLI21bEqdpj8/rA=="],
+ 
+     "inherits": ["inherits@2.0.4", "", {}, "sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ=="],
+@@ -398,12 +347,6 @@
+ 
+     "jiti": ["jiti@2.7.0", "", { "bin": { "jiti": "lib/jiti-cli.mjs" } }, "sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ=="],
+ 
+-    "json-bigint": ["json-bigint@1.0.0", "", { "dependencies": { "bignumber.js": "^9.0.0" } }, "sha512-SiPv/8VpZuWbvLSMtTDU8hEfrZWg/mH/nV/b4o0CYbSxu1UIQPLdwKOCIyLQX+VIPO5vrLX3i8qtqFyhdPSUSQ=="],
+-
+-    "jwa": ["jwa@2.0.1", "", { "dependencies": { "buffer-equal-constant-time": "^1.0.1", "ecdsa-sig-formatter": "1.0.11", "safe-buffer": "^5.0.1" } }, "sha512-hRF04fqJIP8Abbkq5NKGN0Bbr3JxlQ+qhZufXVr0DvujKy93ZCbXZMHDL4EOtodSbCWxOqR8MS1tXA5hwqCXDg=="],
+-
+-    "jws": ["jws@4.0.1", "", { "dependencies": { "jwa": "^2.0.1", "safe-buffer": "^5.0.1" } }, "sha512-EKI/M/yqPncGUUh44xz0PxSidXFr/+r0pA70+gIYhjv+et7yxM+s29Y+VGDkovRofQem0fs7Uvf4+YmAdyRduA=="],
+-
+     "lightningcss": ["lightningcss@1.33.0", "", { "dependencies": { "detect-libc": "^2.0.3" }, "optionalDependencies": { "lightningcss-android-arm64": "1.33.0", "lightningcss-darwin-arm64": "1.33.0", "lightningcss-darwin-x64": "1.33.0", "lightningcss-freebsd-x64": "1.33.0", "lightningcss-linux-arm-gnueabihf": "1.33.0", "lightningcss-linux-arm64-gnu": "1.33.0", "lightningcss-linux-arm64-musl": "1.33.0", "lightningcss-linux-x64-gnu": "1.33.0", "lightningcss-linux-x64-musl": "1.33.0", "lightningcss-win32-arm64-msvc": "1.33.0", "lightningcss-win32-x64-msvc": "1.33.0" } }, "sha512-WkUDrojuJs0xkgGf2udWxa3yGBRxPtxUkB79i6aCZLRgc7PM8fZe9TosfPDcvEpQZbuFASnHYmRLBLUbmLOIIA=="],
+ 
+     "lightningcss-android-arm64": ["lightningcss-android-arm64@1.33.0", "", { "os": "android", "cpu": "arm64" }, "sha512-gEpRTalKdosp4Bb8qWtc2iOgE5SeIHlpS1up9bFq2wAyYhl1UdTObYiHe98zEM9SQvSoqQZ1IQD0JNpg3Ml5pg=="],
+@@ -428,8 +371,6 @@
+ 
+     "lightningcss-win32-x64-msvc": ["lightningcss-win32-x64-msvc@1.33.0", "", { "os": "win32", "cpu": "x64" }, "sha512-OlEICDx/Xl0FqSp4bry8zFnCvGpig3Gl4gCquvYwHuqJKEC1+n9NgDniFvqHGmMv1ZkqDJrDqKKSykTDX+ehuA=="],
+ 
+-    "long": ["long@5.3.2", "", {}, "sha512-mNAgZ1GmyNhD7AuqnTG3/VQ26o760+ZYBPKjPvugO8+nLbYfX6TVpJPseBvopbdY+qpZ/lKUnmEc1LeZYS3QAA=="],
+-
+     "lucide-react": ["lucide-react@0.546.0", "", { "peerDependencies": { "react": "^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0" } }, "sha512-Z94u6fKT43lKeYHiVyvyR8fT7pwCzDu7RyMPpTvh054+xahSgj4HFQ+NmflvzdXsoAjYGdCguGaFKYuvq0ThCQ=="],
+ 
+     "magic-string": ["magic-string@1.4.5", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.6.0" } }, "sha512-oLLC2+YvQUfAa+vxoufE/yc1icb87M9iXIRqAoR/2EhE/8cb3SF/+Gi0c2By1B+5Vz2e2vQtUvHiu1+63Znh+w=="],
+@@ -462,10 +403,6 @@
+ 
+     "negotiator": ["negotiator@0.6.3", "", {}, "sha512-+EUsqGPLsM+j/zdChZjsnX51g4XrHFOIXwfnCVPGlQk/k5giakcKsuxCObBRu6DSm9opw/O6slWbJdghQM4bBg=="],
+ 
+-    "node-domexception": ["node-domexception@1.0.0", "", {}, "sha512-/jKZoMpw0F8GRwl4/eLROPA3cfcXtLApP0QzLmUT/HuPCZWyB7IY9ZrMeKw2O/nFIqPQB3PVM9aYm0F312AXDQ=="],
+-
+-    "node-fetch": ["node-fetch@3.3.2", "", { "dependencies": { "data-uri-to-buffer": "^4.0.0", "fetch-blob": "^3.1.4", "formdata-polyfill": "^4.0.10" } }, "sha512-dRB78srN/l6gqWulah9SrxeYnxeddIG30+GOqK/9OlLVyLg3HPnr6SqOWTWOXKRwC2eGYCkZ59NNuSgvSrpgOA=="],
+-
+     "node-releases": ["node-releases@2.0.66", "", {}, "sha512-uSMWN9/XtWzxaE0d9ZNHe00Hda6028AXH3WRjTsK71neiPCSeL5nGSD9MXTQX/6Qx0k7Op1AyyinmIUw9fBzrg=="],
+ 
+     "object-assign": ["object-assign@4.1.1", "", {}, "sha512-rJgTQnkUnH1sFw8yT6VSU3zD3sWmu6sZhIseY8VX+GRu3P6F7Fu+JNDoXfklElbLJSnc3FUQHVe4cU5hj+BcUg=="],
+@@ -474,8 +411,6 @@
+ 
+     "on-finished": ["on-finished@2.4.2", "", { "dependencies": { "ee-first": "1.1.1" } }, "sha512-ATWUv387i+nLD49EiDoOft5scf32Vsdz3ktrQJG9bi7jRFmaXTssvyvj1EmeKVVgvesbqUtvQQvaS2TpTukAZQ=="],
+ 
+-    "p-retry": ["p-retry@4.6.2", "", { "dependencies": { "@types/retry": "0.12.0", "retry": "^0.13.1" } }, "sha512-312Id396EbJdvRONlngUx0NydfrIQ5lsYu0znKVUzVvArzEIt08V1qhtyESbGVd1FGX7UKtiFp5uwKZdM8wIuQ=="],
+-
+     "parseurl": ["parseurl@1.3.3", "", {}, "sha512-CiyeOxFT/JZyN5m0z9PfXw4SCBJ6Sygz1Dpl0wqjlhDEGGBP1GnsUVEL0p63hoG1fcj3fHynXi9NYO4nWOL+qQ=="],
+ 
+     "path-to-regexp": ["path-to-regexp@0.1.13", "", {}, "sha512-A/AGNMFN3c8bOlvV9RreMdrv7jsmF9XIfDeCd87+I8RNg6s78BhJxMu69NEMHBSJFxKidViTEdruRwEk/WIKqA=="],
+@@ -488,8 +423,6 @@
+ 
+     "postcss-value-parser": ["postcss-value-parser@4.2.0", "", {}, "sha512-1NNCs6uurfkVbeXG4S8JFT9t19m45ICnif8zWLd5oPSZ50QnwMfK+H3jv408d4jw/7Bttv5axS5IiHoLaVNHeQ=="],
+ 
+-    "protobufjs": ["protobufjs@7.6.6", "", { "dependencies": { "@protobufjs/aspromise": "^1.1.2", "@protobufjs/base64": "^1.1.2", "@protobufjs/codegen": "^2.0.5", "@protobufjs/eventemitter": "^1.1.1", "@protobufjs/fetch": "^1.1.1", "@protobufjs/float": "^1.0.2", "@protobufjs/path": "^1.1.2", "@protobufjs/pool": "^1.1.0", "@protobufjs/utf8": "^1.1.1", "@types/node": ">=13.7.0", "long": "^5.3.2" }, "hasInstallScript": true }, "sha512-dYDWdjSl5RNb7SgPxGQcRU+GtvP7s2fpkrY0r432PcOIaZ0/rBcxEZnQN67iJhFuQiVw754JDoPruPCNdGsbjg=="],
+-
+     "proxy-addr": ["proxy-addr@2.0.8", "", { "dependencies": { "forwarded": "0.2.0", "ipaddr.js": "1.9.1" } }, "sha512-5nnx0yGyVUcY6t9RnWcARWtwT9F1D8O9rt08htPvnd49W1IgZtmLkhu9WfMzQj1cFxjHIO6connUNVW5k7AVyQ=="],
+ 
+     "qs": ["qs@6.16.2", "", { "dependencies": { "es-define-property": "^1.0.1", "side-channel": "^1.1.1" } }, "sha512-VYdnB5S7/0IeXzBacUtwNAaM6d7Y/PgYnNC7bJCI6meqA/OgnsQbZMtVW8Dt2D1PHgbHGtYmhSoEIgvt7xZ2ZA=="],
+@@ -502,8 +435,6 @@
+ 
+     "react-dom": ["react-dom@19.3.1", "", { "dependencies": { "scheduler": "^0.28.0" }, "peerDependencies": { "react": "^19.3.1" } }, "sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ=="],
+ 
+-    "retry": ["retry@0.13.1", "", {}, "sha512-XQBQ3I8W1Cge0Seh+6gjj03LbmRFWuoszgK9ooCpwYIrhhoO80pfq4cUkU5DkknwfOfFteRwlZ56PYOGYyFWdg=="],
+-
+     "rolldown": ["rolldown@1.3.4", "", { "dependencies": { "@oxc-project/types": "=0.160.0", "@rolldown/pluginutils": "^1.0.0" }, "optionalDependencies": { "@rolldown/binding-android-arm-eabi": "1.3.4", "@rolldown/binding-android-arm64": "1.3.4", "@rolldown/binding-darwin-arm64": "1.3.4", "@rolldown/binding-darwin-x64": "1.3.4", "@rolldown/binding-freebsd-x64": "1.3.4", "@rolldown/binding-linux-arm-gnueabihf": "1.3.4", "@rolldown/binding-linux-arm64-gnu": "1.3.4", "@rolldown/binding-linux-arm64-musl": "1.3.4", "@rolldown/binding-linux-ppc64-gnu": "1.3.4", "@rolldown/binding-linux-s390x-gnu": "1.3.4", "@rolldown/binding-linux-x64-gnu": "1.3.4", "@rolldown/binding-linux-x64-musl": "1.3.4", "@rolldown/binding-openharmony-arm64": "1.3.4", "@rolldown/binding-wasm32-wasi": "1.3.4", "@rolldown/binding-win32-arm64-msvc": "1.3.4", "@rolldown/binding-win32-x64-msvc": "1.3.4" }, "bin": { "rolldown": "./bin/cli.mjs" } }, "sha512-p2rq4bfBmF0M6yaR8+A89fbkBQynZI2fxUW4G07eq9kpctAkpo7q5BZ4X4Mo4XZ7HHROu33cX9PeopUFN6u+2Q=="],
+ 
+     "safe-buffer": ["safe-buffer@5.2.1", "", {}, "sha512-rp3So07KcdmmKbGvgaNxQSJr7bGVSVk5S9Eq1F+ppbRo70+YeaDxkw5Dd8NPN+GD6bjnYm2VuPuCXmpuYvmCXQ=="],
+@@ -566,8 +497,6 @@
+ 
+     "vite": ["vite@8.4.0", "", { "dependencies": { "lightningcss": "^1.33.0", "picomatch": "^4.0.7", "postcss": "^8.5.33", "rolldown": "~1.3.2", "tinyglobby": "^0.2.17" }, "optionalDependencies": { "fsevents": "~2.3.3", "napi-windows-process-start-time": "^0.1.0" }, "peerDependencies": { "@types/node": "^20.19.0 || >=22.12.0", "@vitejs/devtools": "^0.7.1 || ^0.8.0", "esbuild": "^0.27.0 || ^0.28.0", "jiti": ">=1.21.0", "less": "^4.0.0", "sass": "^1.70.0", "sass-embedded": "^1.70.0", "stylus": ">=0.54.8", "sugarss": "^5.0.0", "terser": "^5.16.0", "tsx": "^4.8.1", "yaml": "^2.4.2" }, "optionalPeers": ["@types/node", "@vitejs/devtools", "esbuild", "jiti", "less", "sass", "sass-embedded", "stylus", "sugarss", "terser", "tsx", "yaml"], "bin": { "vite": "bin/vite.js" } }, "sha512-X2nUJg+9cutlz3hzqyO6p+WTwk9H257DjwAEf9EQYUFrQbDItmetadi9gYmb+l7VDy4r3VXLUnmLTwuPmzejDw=="],
+ 
+-    "web-streams-polyfill": ["web-streams-polyfill@3.3.3", "", {}, "sha512-d2JWLCivmZYTSIoge9MsgFCZrt571BikcWGYkjC1khllbTeDlGqZ2D8vD8E/lJa8WGWbb7Plm8/XJYV7IJHZZw=="],
+-
+     "ws": ["ws@8.23.1", "", { "peerDependencies": { "bufferutil": "^4.0.1", "utf-8-validate": ">=5.0.2" }, "optionalPeers": ["bufferutil", "utf-8-validate"] }, "sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA=="],
+ 
+     "xmlhttprequest-ssl": ["xmlhttprequest-ssl@2.1.2", "", {}, "sha512-TEU+nJVUUnA4CYJFLvK5X9AOeH4KvDvhIfm0vV1GaQRtchnG0hgK5p8hw/xjv8cunWYCsiPCSDzObPyhEwq3KQ=="],
+@@ -590,8 +519,6 @@
+ 
+     "engine.io-client/ws": ["ws@8.21.3", "", { "peerDependencies": { "bufferutil": "^4.0.1", "utf-8-validate": ">=5.0.2" }, "optionalPeers": ["bufferutil", "utf-8-validate"] }, "sha512-201TZ/kPWxoPr/OKWjquZR1SWKXcvxdH+e1xrx89b3YbmzLMFCLfnaG1HFIgWzJOEWZ7MvpK++odZufgYR50Rw=="],
+ 
+-    "https-proxy-agent/debug": ["debug@4.4.3", "", { "dependencies": { "ms": "^2.1.3" }, "peerDependencies": { "supports-color": "*" }, "optionalPeers": ["supports-color"] }, "sha512-RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA=="],
+-
+     "send/ms": ["ms@2.1.3", "", {}, "sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA=="],
+ 
+     "socket.io/debug": ["debug@4.4.3", "", { "dependencies": { "ms": "^2.1.3" }, "peerDependencies": { "supports-color": "*" }, "optionalPeers": ["supports-color"] }, "sha512-RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA=="],
+@@ -608,8 +535,6 @@
+ 
+     "engine.io/debug/ms": ["ms@2.1.3", "", {}, "sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA=="],
+ 
+-    "https-proxy-agent/debug/ms": ["ms@2.1.3", "", {}, "sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA=="],
+-
+     "socket.io-adapter/debug/ms": ["ms@2.1.3", "", {}, "sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA=="],
+ 
+     "socket.io-client/debug/ms": ["ms@2.1.3", "", {}, "sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA=="],
+diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/package.json couplay-main/package.json
+--- orig/couplay-main/package.json	2026-12-03 14:15:33.000000000 +0700
++++ couplay-main/package.json	2026-12-03 14:40:38.778331252 +0700
+@@ -1,5 +1,5 @@
+ {
+-  "name": "react-example",
++  "name": "couplay",
+   "private": true,
+   "version": "0.0.0",
+   "type": "module",
+@@ -12,7 +12,6 @@
+     "lint": "tsc --noEmit"
+   },
+   "dependencies": {
+-    "@google/genai": "^2.4.0",
+     "@tailwindcss/vite": "^4.3.3",
+     "@types/cors": "^2.8.19",
+     "@vitejs/plugin-react": "^6.1.1",
+diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/server/rooms/roomManager.ts couplay-main/server/rooms/roomManager.ts
+--- orig/couplay-main/server/rooms/roomManager.ts	2026-12-03 14:15:33.000000000 +0700
++++ couplay-main/server/rooms/roomManager.ts	2026-12-03 14:39:13.343863840 +0700
+@@ -146,7 +146,13 @@
+     if (partial.quickEyes !== undefined && !this.isValidQuickEyesConfig(partial.quickEyes, room.config.quickEyes.gridSize)) return null;
+     if (partial.selectedGame !== undefined) room.config.selectedGame = partial.selectedGame;
+     if (partial.caro) room.config.caro = { ...room.config.caro, ...partial.caro };
+-    if (partial.quickEyes) room.config.quickEyes = { ...room.config.quickEyes, ...partial.quickEyes };
++    if (partial.quickEyes) {
++      const merged = { ...room.config.quickEyes, ...partial.quickEyes };
++      // Shrinking the grid without sending targetCount must not leave more targets than cells.
++      const capacity = merged.gridSize * merged.gridSize;
++      merged.targetCount = Math.max(1, Math.min(merged.targetCount, capacity));
++      room.config.quickEyes = merged;
++    }
+     return room;
+   }
+ 
+@@ -162,7 +168,7 @@
+ 
+   public markDisconnected(
+     socketId: string,
+-    onGraceExpired: (room: Room | null, removedPlayerId: string) => void
++    onGraceExpired: (room: Room | null, removedPlayerId: string, roomCode: string) => void
+   ): { room: Room; player: Player } | null {
+     const code = this.socketToRoom.get(socketId);
+     if (!code) return null;
+@@ -191,7 +197,7 @@
+       if (!target || target.connected) return;
+ 
+       const updated = this.removePlayerFromRoom(code, player.id);
+-      onGraceExpired(updated, player.id);
++      onGraceExpired(updated, player.id, code);
+     }, RECONNECT_GRACE_MS);
+ 
+     this.graceTimers.set(timerKey, timer);
+diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/server/sockets/caro.socket.ts couplay-main/server/sockets/caro.socket.ts
+--- orig/couplay-main/server/sockets/caro.socket.ts	2026-12-03 14:15:33.000000000 +0700
++++ couplay-main/server/sockets/caro.socket.ts	2026-12-03 14:39:26.784912043 +0700
+@@ -104,7 +104,10 @@
+     const playerSymbol = caro.symbolsByPlayerId[player.id];
+     if (!playerSymbol || playerSymbol !== caro.currentTurn) return;
+ 
+-    const { row, col } = payload;
++    // payload may be missing or malformed; reading fields with ?. keeps the handler from throwing,
++    // because a throw inside a socket.io listener crashes the whole server process.
++    const row = payload?.row;
++    const col = payload?.col;
+     const size = caro.config.size;
+     if (
+       !Number.isInteger(row) ||
+diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/server/sockets/planeShooter.socket.ts couplay-main/server/sockets/planeShooter.socket.ts
+--- orig/couplay-main/server/sockets/planeShooter.socket.ts	2026-12-03 14:15:33.000000000 +0700
++++ couplay-main/server/sockets/planeShooter.socket.ts	2026-12-03 15:03:44.441597971 +0700
+@@ -2,6 +2,7 @@
+ import {
+   evaluateShotAgainstFleet,
+   generateRandomFleet,
++  PLANE_TURN_SECONDS,
+   parseCoord,
+   toCoord,
+   validateFleetPlacement,
+@@ -13,6 +14,7 @@
+   Room,
+ } from '../../shared/types';
+ import { roomManager } from '../rooms/roomManager';
++import { emitRoomState } from './socketUtils';
+ 
+ // Server-private secret fleet layouts per roomCode -> playerId -> PlanePlacement[]
+ // Never included in broadcast room:state until phase === 'finished' (anti-cheat).
+@@ -31,6 +33,25 @@
+   return secretLayoutsByRoom.get(roomCode)?.[playerId] ?? null;
+ }
+ 
++/**
++ * (Re)starts the per-turn clock for the current shooter. When it runs out the
++ * turn passes to the opponent, so an idle player cannot stall the match.
++ */
++function schedulePlaneTurn(io: Server, room: Room, ps: PlaneShooterState): void {
++  roomManager.clearGameTimers(room.code);
++  ps.turnDeadline = Date.now() + PLANE_TURN_SECONDS * 1000;
++  const timer = setTimeout(() => {
++    // Ignore if the match moved on (finished, rematched, or room reset).
++    if (room.game?.type !== 'planeShooter' || room.game.data !== ps || ps.phase !== 'playing') return;
++    const next = room.players.find((p) => p.id !== ps.currentTurnPlayerId);
++    if (!next) return;
++    ps.currentTurnPlayerId = next.id;
++    schedulePlaneTurn(io, room, ps);
++    emitRoomState(io, room);
++  }, PLANE_TURN_SECONDS * 1000);
++  roomManager.registerGameTimer(room.code, timer);
++}
++
+ export function startPlaneShooterMatch(io: Server, room: Room): void {
+   if (room.players.length < 2) return;
+ 
+@@ -69,6 +90,8 @@
+     lastEvent: null,
+     winner: null,
+     revealedLayoutsByPlayerId: null,
++    turnDeadline: null,
++    serverNow: Date.now(),
+   };
+ 
+   room.config.selectedGame = 'planeShooter';
+@@ -78,7 +101,7 @@
+   // Send each player ONLY their own secret layout
+   io.to(p1.socketId).emit('planeShooter:myLayout', { planes: layout1 });
+   io.to(p2.socketId).emit('planeShooter:myLayout', { planes: layout2 });
+-  io.to(room.code).emit('room:state', room);
++  emitRoomState(io, room);
+ }
+ 
+ export function registerPlaneShooterSocket(io: Server, socket: Socket): void {
+@@ -86,7 +109,8 @@
+     const room = roomManager.getRoomBySocket(socket.id);
+     if (!room) return;
+     const player = roomManager.getPlayerBySocket(room, socket.id);
+-    if (!player || player.role !== 'host' || room.players.length < 2) return;
++    // Starting is only allowed from the waiting room, never over a match in progress.
++    if (!player || player.role !== 'host' || room.players.length < 2 || room.status !== 'waiting') return;
+ 
+     startPlaneShooterMatch(io, room);
+   });
+@@ -158,9 +182,10 @@
+       const starter =
+         room.players.find((p) => p.role === room.caroFirstRole) ?? room.players[0];
+       ps.currentTurnPlayerId = starter.id;
++      schedulePlaneTurn(io, room, ps);
+     }
+ 
+-    io.to(room.code).emit('room:state', room);
++    emitRoomState(io, room);
+   });
+ 
+   const handleFire = (payload: { coord: string }) => {
+@@ -233,6 +258,8 @@
+       ps.phase = 'finished';
+       ps.winner = shooter.id;
+       ps.currentTurnPlayerId = null;
++      ps.turnDeadline = null;
++      roomManager.clearGameTimers(room.code);
+       shooter.score += 1;
+       room.status = 'finished';
+       room.caroFirstRole = room.caroFirstRole === 'host' ? 'guest' : 'host';
+@@ -243,17 +270,20 @@
+     } else {
+       // Hit or miss ALWAYS switches turn
+       ps.currentTurnPlayerId = target.id;
++      schedulePlaneTurn(io, room, ps);
+     }
+ 
+-    io.to(room.code).emit('room:state', room);
++    emitRoomState(io, room);
+   };
+ 
+   socket.on('planeShooter:fire', handleFire);
+-  socket.on('FIRE', handleFire);
+ 
++  // Rematch only after the match ended, and only by the host.
+   socket.on('planeShooter:rematch', () => {
+     const room = roomManager.getRoomBySocket(socket.id);
+-    if (!room || room.players.length < 2) return;
++    if (!room || room.players.length < 2 || room.status !== 'finished') return;
++    const player = roomManager.getPlayerBySocket(room, socket.id);
++    if (!player || player.role !== 'host') return;
+     startPlaneShooterMatch(io, room);
+   });
+ }
+diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/server/sockets/quickEyes.socket.ts couplay-main/server/sockets/quickEyes.socket.ts
+--- orig/couplay-main/server/sockets/quickEyes.socket.ts	2026-12-03 14:15:33.000000000 +0700
++++ couplay-main/server/sockets/quickEyes.socket.ts	2026-12-03 15:02:49.567086180 +0700
+@@ -1,5 +1,10 @@
+ import type { Server, Socket } from 'socket.io';
+ import {
++  QUICK_EYES_COUNTDOWN_MS,
++  QUICK_EYES_PLUS_ONE_LOCK_MS,
++  QUICK_EYES_REVEAL_MS,
++} from '../../shared/constants';
++import {
+   generateSeededQuickEyesBoard,
+   getExpectedNumber,
+ } from '../../shared/quickEyesLogic';
+@@ -10,50 +15,58 @@
+   Room,
+ } from '../../shared/types';
+ import { roomManager } from '../rooms/roomManager';
+-import { emitRoomState } from './socketUtils';
+-
+-const COUNTDOWN_MS = 3200;
+-const PLUS_ONE_LOCK_MS = 950;
+-
+-// Tracks per-room, per-player temporary lockout timestamp when penaltyMode === 'plus1s'
+-const playerLockoutUntil = new Map<string, number>();
++import { emitRoomState, isQuickEyesHidden } from './socketUtils';
+ 
+-function getLockKey(roomCode: string, playerId: string): string {
+-  return `${roomCode}:${playerId}`;
++/** Time limit ran out: more correct numbers wins, equal means draw. */
++function resolveTimeoutWinner(room: Room, qe: QuickEyesState): string | 'draw' {
++  const [p1, p2] = room.players;
++  if (!p1) return 'draw';
++  if (!p2) return p1.id;
++  const c1 = qe.progressByPlayerId[p1.id].completedCount;
++  const c2 = qe.progressByPlayerId[p2.id].completedCount;
++  if (c1 === c2) return 'draw';
++  return c1 > c2 ? p1.id : p2.id;
+ }
+ 
+-function finalizeOnTimeout(io: Server, roomCode: string): void {
+-  const room = roomManager.getRoom(roomCode);
+-  if (!room || room.game?.type !== 'quickEyes') return;
+-  const qe = room.game.data;
++function endMatch(
++  io: Server,
++  room: Room,
++  qe: QuickEyesState,
++  reason: 'completed' | 'timeout',
++  winner: string | 'draw'
++): void {
+   if (qe.phase === 'finished') return;
+-
+   qe.phase = 'finished';
+-  qe.endReason = 'timeout';
+-  qe.serverNow = Date.now();
++  qe.endReason = reason;
+   room.status = 'finished';
+-
+-  const [p1, p2] = room.players;
+-  if (p1 && p2) {
+-    const prog1 = qe.progressByPlayerId[p1.id];
+-    const prog2 = qe.progressByPlayerId[p2.id];
+-    if (prog1.completedCount > prog2.completedCount) {
+-      qe.winner = p1.id;
+-      p1.score += 1;
+-    } else if (prog2.completedCount > prog1.completedCount) {
+-      qe.winner = p2.id;
+-      p2.score += 1;
+-    } else {
+-      qe.winner = 'draw';
+-    }
+-  } else if (p1) {
+-    qe.winner = p1.id;
++  qe.winner = winner;
++  if (winner !== 'draw') {
++    const winnerPlayer = room.players.find((p) => p.id === winner);
++    if (winnerPlayer) winnerPlayer.score += 1;
+   }
+-
+-  roomManager.clearGameTimers(roomCode);
++  roomManager.clearGameTimers(room.code);
+   emitRoomState(io, room);
+ }
+ 
++/** Privately tells one player where their next target sits (hidden mode only). */
++function revealNextTarget(io: Server, room: Room, playerId: string): void {
++  const qe = room.game?.type === 'quickEyes' ? room.game.data : null;
++  const player = room.players.find((p) => p.id === playerId);
++  if (!qe || !player || !isQuickEyesHidden(qe)) return;
++
++  const progress = qe.progressByPlayerId[playerId];
++  if (!progress || progress.nextTarget === null) return;
++
++  const index = qe.cells.indexOf(progress.nextTarget);
++  if (index < 0) return;
++
++  io.to(player.socketId).emit('quickEyes:reveal', {
++    index,
++    value: progress.nextTarget,
++    durationMs: QUICK_EYES_REVEAL_MS,
++  });
++}
++
+ export function startQuickEyesMatch(
+   io: Server,
+   room: Room,
+@@ -61,9 +74,10 @@
+ ): void {
+   if (room.players.length < 2) return;
+ 
+-  if (nextConfig !== undefined) {
+-    if (!roomManager.isValidQuickEyesConfig(nextConfig, room.config.quickEyes.gridSize)) return;
+-    if (!roomManager.updateRoomConfig(room, { quickEyes: nextConfig })) return;
++  if (nextConfig) {
++    roomManager.updateRoomConfig(room, {
++      quickEyes: { ...room.config.quickEyes, ...nextConfig },
++    });
+   }
+ 
+   roomManager.clearGameTimers(room.code);
+@@ -75,17 +89,18 @@
+   const cells = generateSeededQuickEyesBoard(config.gridSize, targetCount, seed);
+ 
+   const now = Date.now();
+-  const goAt = now + COUNTDOWN_MS;
++  const goAt = now + QUICK_EYES_COUNTDOWN_MS;
+   const endAt = config.timeLimitSec > 0 ? goAt + config.timeLimitSec * 1000 : null;
+ 
+   const progressByPlayerId: Record<string, QuickEyesPlayerProgress> = {};
+   for (const player of room.players) {
+-    playerLockoutUntil.delete(getLockKey(room.code, player.id));
+     progressByPlayerId[player.id] = {
+       completedCount: 0,
++      completedIndexes: [],
+       nextTarget: getExpectedNumber(0, targetCount, config.order),
+       mistakes: 0,
+       penaltySeconds: 0,
++      lockedUntil: 0,
+       finishedAt: null,
+       effectiveDurationMs: null,
+     };
+@@ -108,24 +123,26 @@
+   room.status = 'playing';
+   room.game = { type: 'quickEyes', data: state };
+ 
+-  // Transition countdown -> playing on server clock
++  // Countdown -> playing on the server clock
+   const goTimer = setTimeout(() => {
+     const currentRoom = roomManager.getRoom(room.code);
+     if (!currentRoom || currentRoom.game?.type !== 'quickEyes') return;
+     if (currentRoom.game.data.phase !== 'countdown') return;
+ 
+     currentRoom.game.data.phase = 'playing';
+-    currentRoom.game.data.serverNow = Date.now();
+     emitRoomState(io, currentRoom);
+-  }, COUNTDOWN_MS);
++    for (const p of currentRoom.players) {
++      revealNextTarget(io, currentRoom, p.id);
++    }
++  }, QUICK_EYES_COUNTDOWN_MS);
+   roomManager.registerGameTimer(room.code, goTimer);
+ 
+-  // Schedule timeout end if time limit > 0
+   if (endAt !== null) {
+-    const totalMs = COUNTDOWN_MS + config.timeLimitSec * 1000;
+     const endTimer = setTimeout(() => {
+-      finalizeOnTimeout(io, room.code);
+-    }, totalMs);
++      const currentRoom = roomManager.getRoom(room.code);
++      if (!currentRoom || currentRoom.game?.type !== 'quickEyes') return;
++      endMatch(io, currentRoom, currentRoom.game.data, 'timeout', resolveTimeoutWinner(currentRoom, currentRoom.game.data));
++    }, QUICK_EYES_COUNTDOWN_MS + config.timeLimitSec * 1000);
+     roomManager.registerGameTimer(room.code, endTimer);
+   }
+ 
+@@ -143,7 +160,9 @@
+     startQuickEyesMatch(io, room, payload?.config);
+   });
+ 
+-  socket.on('quickEyes:tap', (payload: { value: number }) => {
++  // Players tap a grid index, never a value. Values stay on the server,
++  // so a client cannot solve the board by sending guesses.
++  socket.on('quickEyes:tap', (payload?: { index?: unknown }) => {
+     const room = roomManager.getRoomBySocket(socket.id);
+     if (!room || room.game?.type !== 'quickEyes') return;
+ 
+@@ -160,48 +179,34 @@
+ 
+     const progress = qe.progressByPlayerId[player.id];
+     if (!progress || progress.finishedAt !== null) return;
++    if (now < progress.lockedUntil) return;
+ 
+-    // Enforce server-side lockout when +1s penalty was triggered
+-    const lockUntil = playerLockoutUntil.get(getLockKey(room.code, player.id)) ?? 0;
+-    if (now < lockUntil) {
++    const index = payload?.index;
++    if (typeof index !== 'number' || !Number.isInteger(index) || index < 0 || index >= qe.cells.length) {
+       return;
+     }
++    const value = qe.cells[index];
++    if (value === null || value === undefined) return;
++    if (progress.completedIndexes.includes(index)) return;
+ 
+-    const { value } = payload;
+-    const expected = getExpectedNumber(
+-      progress.completedCount,
+-      qe.config.targetCount,
+-      qe.config.order
+-    );
++    const expected = getExpectedNumber(progress.completedCount, qe.config.targetCount, qe.config.order);
+     if (expected === null) return;
+ 
+-    // Ignore re-clicks on already completed numbers
+-    const alreadyDone =
+-      qe.config.order === 'asc' ? value < expected : value > expected;
+-    if (alreadyDone) return;
+-
+     if (value === expected) {
++      progress.completedIndexes.push(index);
+       progress.completedCount += 1;
+-      progress.nextTarget = getExpectedNumber(
+-        progress.completedCount,
+-        qe.config.targetCount,
+-        qe.config.order
+-      );
+-      qe.serverNow = now;
++      progress.nextTarget = getExpectedNumber(progress.completedCount, qe.config.targetCount, qe.config.order);
+ 
+       if (progress.completedCount >= qe.config.targetCount) {
++        // First to finish wins right away.
+         progress.finishedAt = now;
+-        progress.effectiveDurationMs =
+-          now - qe.goAt + progress.penaltySeconds * 1000;
+-        qe.phase = 'finished';
+-        qe.winner = player.id;
+-        qe.endReason = 'completed';
+-        player.score += 1;
+-        room.status = 'finished';
+-        roomManager.clearGameTimers(room.code);
++        progress.effectiveDurationMs = now - qe.goAt + progress.penaltySeconds * 1000;
++        endMatch(io, room, qe, 'completed', player.id);
++        return;
+       }
+ 
+       emitRoomState(io, room);
++      revealNextTarget(io, room, player.id);
+       return;
+     }
+ 
+@@ -209,21 +214,20 @@
+     progress.mistakes += 1;
+     if (qe.config.penaltyMode === 'plus1s') {
+       progress.penaltySeconds += 1;
+-      playerLockoutUntil.set(
+-        getLockKey(room.code, player.id),
+-        now + PLUS_ONE_LOCK_MS
+-      );
++      progress.lockedUntil = now + QUICK_EYES_PLUS_ONE_LOCK_MS;
+     }
+-    qe.serverNow = now;
+ 
+     socket.emit('quickEyes:mistake', {
+-      value,
++      index,
++      // Hidden mode: the wrong cell's value would leak information, so withhold it.
++      value: isQuickEyesHidden(qe) ? null : value,
+       penaltyMode: qe.config.penaltyMode,
+-      lockDurationMs: qe.config.penaltyMode === 'plus1s' ? 1000 : 0,
++      lockDurationMs: qe.config.penaltyMode === 'plus1s' ? QUICK_EYES_PLUS_ONE_LOCK_MS : 0,
+     });
+     emitRoomState(io, room);
+   });
+ 
++  // Rematch only after the match is over, and only by the host.
+   socket.on('quickEyes:rematch', (payload?: { config?: Partial<QuickEyesConfig> }) => {
+     const room = roomManager.getRoomBySocket(socket.id);
+     if (!room || room.players.length < 2 || room.status !== 'finished') return;
+diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/server/sockets/registerSockets.ts couplay-main/server/sockets/registerSockets.ts
+--- orig/couplay-main/server/sockets/registerSockets.ts	2026-12-03 14:15:33.000000000 +0700
++++ couplay-main/server/sockets/registerSockets.ts	2026-12-03 14:39:21.799243167 +0700
+@@ -1,5 +1,5 @@
+ import type { Server, Socket } from 'socket.io';
+-import { REACTION_EMOJIS } from '../../shared/constants';
++import { REACTION_EMOJIS, ROOM_GAMES } from '../../shared/constants';
+ import type { EmojiReactionEvent, GameType, RoomConfig } from '../../shared/types';
+ import { roomManager } from '../rooms/roomManager';
+ import { registerCaroSocket } from './caro.socket';
+@@ -9,6 +9,7 @@
+   registerPlaneShooterSocket,
+ } from './planeShooter.socket';
+ import { registerQuickEyesSocket } from './quickEyes.socket';
++import { asString, emitRoomState, leaveOtherRooms, toPublicRoom } from './socketUtils';
+ 
+ export function registerSockets(io: Server): void {
+   io.on('connection', (socket: Socket) => {
+@@ -21,18 +22,21 @@
+         payload: { playerId: string; playerName: string },
+         ack?: (res: { ok: boolean; room?: unknown; error?: string }) => void
+       ) => {
+-        if (!payload?.playerId) {
++        const playerId = asString(payload?.playerId);
++        if (!playerId) {
+           ack?.({ ok: false, error: 'INVALID_PLAYER' });
+           return;
+         }
++        // createRoom detaches the socket from any previous room; drop the socket.io subscriptions too.
++        leaveOtherRooms(socket);
+         const room = roomManager.createRoom(
+-          payload.playerId,
++          playerId,
+           socket.id,
+-          payload.playerName || 'Player 1'
++          asString(payload?.playerName) || 'Player 1'
+         );
+         socket.join(room.code);
+-        ack?.({ ok: true, room });
+-        io.to(room.code).emit('room:state', room);
++        ack?.({ ok: true, room: toPublicRoom(room) });
++        emitRoomState(io, room);
+       }
+     );
+ 
+@@ -47,15 +51,17 @@
+           error?: string;
+         }) => void
+       ) => {
+-        if (!payload?.code || !payload?.playerId) {
++        const code = asString(payload?.code);
++        const playerId = asString(payload?.playerId);
++        if (!code || !playerId) {
+           ack?.({ ok: false, error: 'INVALID_INPUT' });
+           return;
+         }
+         const result = roomManager.joinOrReconnectRoom(
+-          payload.code,
+-          payload.playerId,
++          code,
++          playerId,
+           socket.id,
+-          payload.playerName || 'Player 2'
++          asString(payload?.playerName) || 'Player 2'
+         );
+ 
+         if (!result.ok) {
+@@ -63,24 +69,19 @@
+           return;
+         }
+ 
++        leaveOtherRooms(socket, result.room.code);
+         socket.join(result.room.code);
+-        // Refresh serverNow if active game uses timers, or resend secret plane layout on reconnect
+-        if (result.room.game?.type === 'caro') {
+-          result.room.game.data.serverNow = Date.now();
+-        } else if (result.room.game?.type === 'quickEyes') {
+-          result.room.game.data.serverNow = Date.now();
+-        } else if (result.room.game?.type === 'planeShooter') {
+-          const layout = getPlaneShooterSecretLayout(
+-            result.room.code,
+-            payload.playerId
+-          );
++
++        // On reconnect, resend this player's secret plane layout (it is never in room:state).
++        if (result.room.game?.type === 'planeShooter') {
++          const layout = getPlaneShooterSecretLayout(result.room.code, playerId);
+           if (layout) {
+             socket.emit('planeShooter:myLayout', { planes: layout });
+           }
+         }
+ 
+-        ack?.({ ok: true, room: result.room, reconnected: result.reconnected });
+-        io.to(result.room.code).emit('room:state', result.room);
++        ack?.({ ok: true, room: toPublicRoom(result.room), reconnected: result.reconnected });
++        emitRoomState(io, result.room);
+       }
+     );
+ 
+@@ -90,16 +91,20 @@
+       const player = roomManager.getPlayerBySocket(room, socket.id);
+       if (!player || player.role !== 'host') return;
+ 
+-      roomManager.updateRoomConfig(room, payload);
+-      io.to(room.code).emit('room:state', room);
++      if (!roomManager.updateRoomConfig(room, payload)) return;
++      emitRoomState(io, room);
+     });
+ 
+     socket.on('room:backToHub', (payload?: { selectedGame?: GameType }) => {
+       const room = roomManager.getRoomBySocket(socket.id);
+       if (!room) return;
++      const selectedGame =
++        payload?.selectedGame && ROOM_GAMES.includes(payload.selectedGame)
++          ? payload.selectedGame
++          : undefined;
+       clearPlaneShooterSecrets(room.code);
+-      roomManager.returnToWaiting(room, payload?.selectedGame);
+-      io.to(room.code).emit('room:state', room);
++      roomManager.returnToWaiting(room, selectedGame);
++      emitRoomState(io, room);
+     });
+ 
+     socket.on('room:leave', () => {
+@@ -113,7 +118,7 @@
+         io.to(result.code).emit('room:partnerLeft', {
+           playerName: result.leftPlayer.name,
+         });
+-        io.to(result.code).emit('room:state', result.room);
++        emitRoomState(io, result.room);
+       }
+     });
+ 
+@@ -123,7 +128,7 @@
+       const player = roomManager.getPlayerBySocket(room, socket.id);
+       if (!player) return;
+ 
+-      const emoji = String(payload?.emoji || '');
++      const emoji = asString(payload?.emoji);
+       if (!REACTION_EMOJIS.includes(emoji as (typeof REACTION_EMOJIS)[number])) {
+         return;
+       }
+@@ -145,17 +150,23 @@
+     registerPlaneShooterSocket(io, socket);
+ 
+     socket.on('disconnect', () => {
+-      const info = roomManager.markDisconnected(socket.id, (updatedRoom, removedPlayerId) => {
+-        if (updatedRoom) {
+-          io.to(updatedRoom.code).emit('room:partnerTimeoutLeft', {
+-            playerId: removedPlayerId,
+-          });
+-          io.to(updatedRoom.code).emit('room:state', updatedRoom);
++      const info = roomManager.markDisconnected(socket.id, (updatedRoom, removedPlayerId, roomCode) => {
++        if (!updatedRoom) {
++          // Last player gone and the room was deleted: drop its secrets too.
++          clearPlaneShooterSecrets(roomCode);
++          return;
+         }
++        if (updatedRoom.status === 'waiting') {
++          clearPlaneShooterSecrets(updatedRoom.code);
++        }
++        io.to(updatedRoom.code).emit('room:partnerTimeoutLeft', {
++          playerId: removedPlayerId,
++        });
++        emitRoomState(io, updatedRoom);
+       });
+ 
+       if (info) {
+-        io.to(info.room.code).emit('room:state', info.room);
++        emitRoomState(io, info.room);
+       }
+     });
+   });
+diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/server/sockets/socketUtils.ts couplay-main/server/sockets/socketUtils.ts
+--- orig/couplay-main/server/sockets/socketUtils.ts	2026-12-03 14:15:33.000000000 +0700
++++ couplay-main/server/sockets/socketUtils.ts	2026-12-03 15:02:49.566343519 +0700
+@@ -1,10 +1,80 @@
+-import type { Server } from 'socket.io';
+-import type { Room } from '../../shared/types';
++import type { Server, Socket } from 'socket.io';
++import { HIDDEN_VALUE } from '../../shared/constants';
++import type { QuickEyesPlayerProgress, QuickEyesState, Room } from '../../shared/types';
+ 
++/** Hidden Numbers mode keeps every value secret until the match finishes. */
++export function isQuickEyesHidden(qe: QuickEyesState): boolean {
++  return qe.config.hiddenMode && qe.phase !== 'finished';
++}
++
++/**
++ * Copy of a room that is safe to broadcast to every socket in it.
++ * - Strips socket ids and server-only lockout timestamps.
++ * - In hidden mode, removes every value that would let a client solve the board:
++ *   cell values, the board seed (the PRNG is public, so the seed reveals the board)
++ *   and next targets. Each player receives their own next target through a
++ *   private `quickEyes:reveal` event.
++ */
++export function toPublicRoom(room: Room): Room {
++  const players = room.players.map((p) => ({ ...p, socketId: '' }));
++  const game = room.game;
++
++  if (!game || game.type !== 'quickEyes') {
++    return { ...room, players, game };
++  }
++
++  const qe = game.data;
++  const hidden = isQuickEyesHidden(qe);
++
++  const progressByPlayerId: Record<string, QuickEyesPlayerProgress> = {};
++  for (const [playerId, progress] of Object.entries(qe.progressByPlayerId)) {
++    progressByPlayerId[playerId] = {
++      ...progress,
++      lockedUntil: 0,
++      nextTarget:
++        hidden && progress.nextTarget !== null ? HIDDEN_VALUE : progress.nextTarget,
++    };
++  }
++
++  return {
++    ...room,
++    players,
++    game: {
++      type: 'quickEyes',
++      data: {
++        ...qe,
++        seed: hidden ? 0 : qe.seed,
++        cells: hidden ? qe.cells.map((v) => (v === null ? null : HIDDEN_VALUE)) : qe.cells,
++        progressByPlayerId,
++      },
++    },
++  };
++}
++
++/** The only sanctioned way to send `room:state`. Refreshes the server clock first. */
+ export function emitRoomState(io: Server, room: Room): void {
+-  const now = Date.now();
+   if (room.game?.type === 'caro' || room.game?.type === 'quickEyes') {
+-    room.game.data.serverNow = now;
++    room.game.data.serverNow = Date.now();
++  } else if (room.game?.type === 'planeShooter') {
++    room.game.data.serverNow = Date.now();
+   }
+-  io.to(room.code).emit('room:state', room);
++  io.to(room.code).emit('room:state', toPublicRoom(room));
++}
++
++/**
++ * Unsubscribes a socket from every socket.io room except its own id and `keep`.
++ * Without this a socket that creates or joins a second room keeps receiving
++ * broadcasts (room:state, reactions) from the first one.
++ */
++export function leaveOtherRooms(socket: Socket, keep?: string): void {
++  for (const roomName of socket.rooms) {
++    if (roomName !== socket.id && roomName !== keep) {
++      socket.leave(roomName);
++    }
++  }
++}
++
++/** Returns the value only when it is a string; otherwise an empty string. */
++export function asString(value: unknown): string {
++  return typeof value === 'string' ? value : '';
+ }
+diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/shared/constants.ts couplay-main/shared/constants.ts
+--- orig/couplay-main/shared/constants.ts	2026-12-03 14:15:33.000000000 +0700
++++ couplay-main/shared/constants.ts	2026-12-03 14:39:47.621890062 +0700
+@@ -1,6 +1,7 @@
+ import type {
+   CaroConfig,
+   CaroSize,
++  GameType,
+   QuickEyesConfig,
+   QuickEyesGridSize,
+   RoomConfig,
+@@ -56,3 +57,14 @@
+   caro: DEFAULT_CARO_CONFIG,
+   quickEyes: DEFAULT_QUICK_EYES_CONFIG,
+ };
++
++/** Placeholder sent to clients in place of values they must not know (hidden mode). */
++export const HIDDEN_VALUE = -1;
++/** Penalty lockout after a wrong tap in 'plus1s' mode. Server sends this to the client. */
++export const QUICK_EYES_PLUS_ONE_LOCK_MS = 1000;
++/** How long the next target is shown in Hidden Numbers mode. */
++export const QUICK_EYES_REVEAL_MS = 1000;
++/** Countdown before a Quick Eyes match starts (3-2-1-GO). */
++export const QUICK_EYES_COUNTDOWN_MS = 3200;
++/** Games a room may select. */
++export const ROOM_GAMES: GameType[] = ['caro', 'quickEyes', 'planeShooter'];
+diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/shared/planeShooterLogic.ts couplay-main/shared/planeShooterLogic.ts
+--- orig/couplay-main/shared/planeShooterLogic.ts	2026-12-03 14:15:33.000000000 +0700
++++ couplay-main/shared/planeShooterLogic.ts	2026-12-03 15:02:49.564553576 +0700
+@@ -8,6 +8,8 @@
+ export const PLANE_GRID_SIZE = 10;
+ export const PLANE_COUNT = 3;
+ export const PLANE_CELL_COUNT = 10;
++/** Seconds each player has to fire. If it runs out, the turn passes to the opponent. */
++export const PLANE_TURN_SECONDS = 30;
+ 
+ export const COL_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'] as const;
+ export const ORIENTATIONS: PlaneOrientation[] = ['N', 'E', 'S', 'W'];
+@@ -101,13 +103,26 @@
+  */
+ export function validateFleetPlacement(planes: PlanePlacement[]): {
+   valid: boolean;
+-  reason?: 'COUNT' | 'OUT_OF_BOUNDS' | 'OVERLAP';
++  reason?: 'COUNT' | 'INVALID' | 'OUT_OF_BOUNDS' | 'OVERLAP';
+   overlappingKeys?: Set<string>;
+ } {
+   if (!Array.isArray(planes) || planes.length !== PLANE_COUNT) {
+     return { valid: false, reason: 'COUNT' };
+   }
+ 
++  // Untrusted input: string coordinates would make row/col arithmetic concatenate
++  // instead of add, so reject anything that is not an integer on the board.
++  const typesOk = planes.every(
++    (p) =>
++      !!p &&
++      Number.isInteger(p.centerRow) &&
++      Number.isInteger(p.centerCol) &&
++      ORIENTATIONS.includes(p.orientation)
++  );
++  if (!typesOk) {
++    return { valid: false, reason: 'INVALID' };
++  }
++
+   const seen = new Set<string>();
+   const overlappingKeys = new Set<string>();
+   let outOfBounds = false;
+diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/shared/types.ts couplay-main/shared/types.ts
+--- orig/couplay-main/shared/types.ts	2026-12-03 14:15:33.000000000 +0700
++++ couplay-main/shared/types.ts	2026-12-03 15:02:49.564074803 +0700
+@@ -80,9 +80,14 @@
+ 
+ export interface QuickEyesPlayerProgress {
+   completedCount: number; // how many numbers clicked correctly so far
+-  nextTarget: number | null; // next expected number, null if finished
++  /** Grid indexes already tapped correctly. Safe to broadcast (reveals no values). */
++  completedIndexes: number[];
++  /** Next expected number; null when finished; HIDDEN_VALUE (-1) in hidden mode. */
++  nextTarget: number | null;
+   mistakes: number;
+   penaltySeconds: number;
++  /** Penalty lockout end (server clock). Server-only: stripped before broadcast. */
++  lockedUntil: number;
+   finishedAt: number | null; // server timestamp when player tapped final number
+   effectiveDurationMs: number | null; // elapsed + penaltySeconds * 1000
+ }
+@@ -90,7 +95,7 @@
+ export interface QuickEyesState {
+   config: QuickEyesConfig;
+   seed: number;
+-  /** Length = gridSize * gridSize. Values 1..targetCount, and null for empty filler cells if targetCount < capacity */
++  /** Length = gridSize * gridSize. Values 1..targetCount, null for filler cells. HIDDEN_VALUE (-1) for every value while hidden mode is active. */
+   cells: (number | null)[];
+   phase: 'countdown' | 'playing' | 'finished';
+   /** Server timestamps (ms) */
+@@ -151,6 +156,10 @@
+     remainingAfter: number;
+   } | null;
+   winner: string | null;
++  /** Turn deadline (server clock, ms). Null outside 'playing'. Turn passes automatically when it expires. */
++  turnDeadline: number | null;
++  /** Server clock when this state was last sent; lets the client sync its clock offset. */
++  serverNow: number;
+   /** Populated ONLY when phase === 'finished' so opponents cannot inspect layouts mid-game */
+   revealedLayoutsByPlayerId: Record<string, PlanePlacement[]> | null;
+ }
+diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/src/App.tsx couplay-main/src/App.tsx
+--- orig/couplay-main/src/App.tsx	2026-12-03 14:15:33.000000000 +0700
++++ couplay-main/src/App.tsx	2026-12-03 14:40:38.777748833 +0700
+@@ -42,12 +42,12 @@
+   };
+ 
+   return (
+-    <div className="relative min-h-screen text-[#111217]">
++    <div className="relative min-h-dvh text-[#111217]">
+       <ScenicBackdrop
+         backgroundUrl={backgroundUrl}
+         mobileBackgroundUrl={mobileBackgroundUrl}
+       />
+-      <div className="relative z-10 min-h-screen">
++      <div className="relative z-10 min-h-dvh">
+         <Navbar />
+         <ConnectionBanner />
+         {renderContent()}
+diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/src/context/SocketContext.tsx couplay-main/src/context/SocketContext.tsx
+--- orig/couplay-main/src/context/SocketContext.tsx	2026-12-03 14:15:33.000000000 +0700
++++ couplay-main/src/context/SocketContext.tsx	2026-12-03 14:40:03.370242139 +0700
+@@ -30,12 +30,22 @@
+ export type ConnectionStatus = 'connected' | 'reconnecting' | 'disconnected';
+ 
+ interface MistakeNotification {
+-  value: number;
++  index: number;
++  /** null in hidden mode: the server does not reveal wrong-cell values there. */
++  value: number | null;
+   penaltyMode: QuickEyesConfig['penaltyMode'];
+   lockDurationMs: number;
+   timestamp: number;
+ }
+ 
++interface RevealNotification {
++  index: number;
++  value: number;
++  durationMs: number;
++  /** Increments on every reveal so identical consecutive reveals still trigger effects. */
++  seq: number;
++}
++
+ interface SocketContextValue {
+   socket: Socket | null;
+   connectionStatus: ConnectionStatus;
+@@ -48,6 +58,7 @@
+   systemNotice: { type: 'partnerLeft' | 'partnerTimeout'; playerName?: string } | null;
+   clearSystemNotice: () => void;
+   lastMistake: MistakeNotification | null;
++  lastReveal: RevealNotification | null;
+   createRoom: (name: string) => Promise<{ ok: boolean; error?: string }>;
+   joinRoom: (code: string, name: string) => Promise<{ ok: boolean; error?: string }>;
+   leaveRoom: () => void;
+@@ -58,7 +69,7 @@
+   makeCaroMove: (row: number, col: number) => void;
+   rematchCaro: (config?: Partial<CaroConfig>) => void;
+   startQuickEyes: (config?: Partial<QuickEyesConfig>) => void;
+-  tapQuickEyes: (value: number) => void;
++  tapQuickEyes: (index: number) => void;
+   rematchQuickEyes: (config?: Partial<QuickEyesConfig>) => void;
+   myPlaneLayout: PlanePlacement[];
+   startPlaneShooter: () => void;
+@@ -85,11 +96,10 @@
+     playerName?: string;
+   } | null>(null);
+   const [lastMistake, setLastMistake] = useState<MistakeNotification | null>(null);
++  const [lastReveal, setLastReveal] = useState<RevealNotification | null>(null);
+   const [myPlaneLayout, setMyPlaneLayout] = useState<PlanePlacement[]>([]);
+ 
+   const socketRef = useRef<Socket | null>(null);
+-  const roomRef = useRef<Room | null>(null);
+-  roomRef.current = room;
+ 
+   const setNickname = useCallback((name: string) => {
+     setNicknameState(name);
+@@ -176,7 +186,8 @@
+     socket.on(
+       'quickEyes:mistake',
+       (payload: {
+-        value: number;
++        index: number;
++        value: number | null;
+         penaltyMode: QuickEyesConfig['penaltyMode'];
+         lockDurationMs: number;
+       }) => {
+@@ -185,6 +196,13 @@
+       }
+     );
+ 
++    socket.on(
++      'quickEyes:reveal',
++      (payload: { index: number; value: number; durationMs: number }) => {
++        setLastReveal((prev) => ({ ...payload, seq: (prev?.seq ?? 0) + 1 }));
++      }
++    );
++
+     socket.on('planeShooter:myLayout', (payload: { planes: PlanePlacement[] }) => {
+       if (Array.isArray(payload?.planes)) {
+         setMyPlaneLayout(payload.planes);
+@@ -292,8 +310,8 @@
+     socketRef.current?.emit('quickEyes:start', { config });
+   }, []);
+ 
+-  const tapQuickEyes = useCallback((value: number) => {
+-    socketRef.current?.emit('quickEyes:tap', { value });
++  const tapQuickEyes = useCallback((index: number) => {
++    socketRef.current?.emit('quickEyes:tap', { index });
+   }, []);
+ 
+   const rematchQuickEyes = useCallback((config?: Partial<QuickEyesConfig>) => {
+@@ -341,6 +359,7 @@
+         systemNotice,
+         clearSystemNotice,
+         lastMistake,
++        lastReveal,
+         createRoom,
+         joinRoom,
+         leaveRoom,
+diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/src/games/PlaneShooter/PlaneShooterGame.tsx couplay-main/src/games/PlaneShooter/PlaneShooterGame.tsx
+--- orig/couplay-main/src/games/PlaneShooter/PlaneShooterGame.tsx	2026-12-03 14:15:33.000000000 +0700
++++ couplay-main/src/games/PlaneShooter/PlaneShooterGame.tsx	2026-12-03 15:04:01.254062908 +0700
+@@ -76,6 +76,7 @@
+     firePlaneShot,
+     rematchPlaneShooter,
+     backToHub,
++    clockOffsetMs,
+   } = useSocket();
+ 
+   const [selectedPlaneIdx, setSelectedPlaneIdx] = useState<number>(0);
+@@ -96,6 +97,18 @@
+     planeShooter.phase === 'playing' &&
+     planeShooter.currentTurnPlayerId === playerId;
+ 
++  // Per-turn countdown: server sends the deadline on its own clock; clockOffsetMs maps it to ours.
++  const [clockTick, setClockTick] = useState<number>(() => Date.now());
++  useEffect(() => {
++    if (planeShooter.phase !== 'playing') return;
++    const id = window.setInterval(() => setClockTick(Date.now()), 250);
++    return () => window.clearInterval(id);
++  }, [planeShooter.phase]);
++  const turnSecondsLeft =
++    planeShooter.phase === 'playing' && planeShooter.turnDeadline !== null
++      ? Math.max(0, Math.ceil((planeShooter.turnDeadline - (clockTick + clockOffsetMs)) / 1000))
++      : null;
++
+   // Clear local markers when a fresh placement phase begins
+   useEffect(() => {
+     if (planeShooter.phase === 'placement') {
+@@ -518,6 +531,9 @@
+                   >
+                     <Crosshair className="h-4 w-4" />
+                     <span>{isMyTurn ? t.planeTurnYou : t.planeTurnPartner}</span>
++                    {turnSecondsLeft !== null && (
++                      <span className="tabular-nums opacity-80">{turnSecondsLeft}s</span>
++                    )}
+                   </div>
+                 ) : (
+                   <div className="text-xs font-extrabold uppercase tracking-wider text-[#EF223C]">
+diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/src/games/QuickEyes/QuickEyesGame.tsx couplay-main/src/games/QuickEyes/QuickEyesGame.tsx
+--- orig/couplay-main/src/games/QuickEyes/QuickEyesGame.tsx	2026-12-03 14:15:33.000000000 +0700
++++ couplay-main/src/games/QuickEyes/QuickEyesGame.tsx	2026-12-03 15:04:01.252574900 +0700
+@@ -1,5 +1,6 @@
+ import { AlertCircle, ArrowLeft, Eye, EyeOff, Lock, RotateCcw, Timer, Trophy } from 'lucide-react';
+-import React, { useEffect, useRef, useState } from 'react';
++import React, { useEffect, useMemo, useRef, useState } from 'react';
++import { HIDDEN_VALUE } from '../../../shared/constants';
+ import type { QuickEyesState, Room } from '../../../shared/types';
+ import { useLanguage } from '../../context/LanguageContext';
+ import { useSocket } from '../../context/SocketContext';
+@@ -16,6 +17,7 @@
+     playerId,
+     clockOffsetMs,
+     lastMistake,
++    lastReveal,
+     tapQuickEyes,
+     rematchQuickEyes,
+     backToHub,
+@@ -25,15 +27,16 @@
+   const [showGoBanner, setShowGoBanner] = useState<boolean>(false);
+   const [timeRemainingSec, setTimeRemainingSec] = useState<number | null>(null);
+   const [isShaking, setIsShaking] = useState<boolean>(false);
+-  const [wrongValueFlash, setWrongValueFlash] = useState<number | null>(null);
++  const [wrongIndexFlash, setWrongIndexFlash] = useState<number | null>(null);
+   const [isLockedOut, setIsLockedOut] = useState<boolean>(false);
+-  const [hiddenRevealActive, setHiddenRevealActive] = useState<boolean>(false);
++  /** Hidden mode only: the one cell currently shown to this player. */
++  const [reveal, setReveal] = useState<{ index: number; value: number } | null>(null);
+ 
+   const lastCountdownBeepRef = useRef<number | null>(null);
+   const prevMistakeTsRef = useRef<number>(0);
+   const prevCompletedRef = useRef<number>(0);
+   const prevWinnerRef = useRef<string | null>(quickEyes.winner);
+-  const prevTargetRevealRef = useRef<number | null>(null);
++  const prevRevealSeqRef = useRef<number>(0);
+ 
+   const me = room.players.find((p) => p.id === playerId);
+   const isHost = me?.role === 'host';
+@@ -44,6 +47,13 @@
+ 
+   const targetCount = quickEyes.config.targetCount;
+   const gridSize = quickEyes.config.gridSize;
++  const hidden = quickEyes.config.hiddenMode && quickEyes.phase !== 'finished';
++
++  // Indexes this player has tapped correctly. Works in hidden mode, where values are not sent.
++  const completedSet = useMemo(
++    () => new Set(myProgress?.completedIndexes ?? []),
++    [myProgress?.completedIndexes]
++  );
+ 
+   // Synchronized 3-2-1-GO & time-limit clock using server timestamp offset
+   useEffect(() => {
+@@ -80,12 +90,12 @@
+     return () => clearInterval(id);
+   }, [quickEyes.phase, quickEyes.goAt, quickEyes.endAt, clockOffsetMs]);
+ 
+-  // Reset sound refs when a new seed starts
++  // Reset per-match refs when a new match starts. goAt changes every match; seed is 0 in hidden mode.
+   useEffect(() => {
+     lastCountdownBeepRef.current = null;
+     prevCompletedRef.current = 0;
+-    prevTargetRevealRef.current = null;
+-  }, [quickEyes.seed]);
++    setReveal(null);
++  }, [quickEyes.goAt]);
+ 
+   // Ascending musical note on correct tap
+   useEffect(() => {
+@@ -104,38 +114,26 @@
+     prevWinnerRef.current = quickEyes.winner;
+   }, [quickEyes.winner]);
+ 
+-  // Hidden Numbers Mode: reveal ONLY the next target number for 1 second whenever target changes in 'playing' phase
++  // Hidden mode: the server privately reveals the next target for ~1 second.
+   useEffect(() => {
+-    if (
+-      !quickEyes.config.hiddenMode ||
+-      quickEyes.phase !== 'playing' ||
+-      !myProgress?.nextTarget
+-    ) {
+-      setHiddenRevealActive(false);
+-      return;
+-    }
+-
+-    if (prevTargetRevealRef.current !== myProgress.nextTarget) {
+-      prevTargetRevealRef.current = myProgress.nextTarget;
+-      setHiddenRevealActive(true);
+-      const timer = setTimeout(() => {
+-        setHiddenRevealActive(false);
+-      }, 1000);
+-      return () => clearTimeout(timer);
+-    }
+-  }, [quickEyes.config.hiddenMode, quickEyes.phase, myProgress?.nextTarget]);
++    if (!lastReveal || lastReveal.seq <= prevRevealSeqRef.current) return;
++    prevRevealSeqRef.current = lastReveal.seq;
++    setReveal({ index: lastReveal.index, value: lastReveal.value });
++    const id = setTimeout(() => setReveal(null), lastReveal.durationMs);
++    return () => clearTimeout(id);
++  }, [lastReveal]);
+ 
+-  // Handle mistake shake & 1s lockout penalty
++  // Handle wrong-tap flash & penalty lockout (duration comes from the server)
+   useEffect(() => {
+     if (!lastMistake || lastMistake.timestamp <= prevMistakeTsRef.current) return;
+     prevMistakeTsRef.current = lastMistake.timestamp;
+ 
+     if (lastMistake.penaltyMode !== 'none') {
+       setIsShaking(true);
+-      setWrongValueFlash(lastMistake.value);
++      setWrongIndexFlash(lastMistake.index);
+       setTimeout(() => {
+         setIsShaking(false);
+-        setWrongValueFlash(null);
++        setWrongIndexFlash(null);
+       }, 360);
+     }
+ 
+@@ -146,14 +144,6 @@
+     }
+   }, [lastMistake]);
+ 
+-  const isCellCompleted = (val: number): boolean => {
+-    if (!myProgress) return false;
+-    if (myProgress.nextTarget === null) return true;
+-    return quickEyes.config.order === 'asc'
+-      ? val < myProgress.nextTarget
+-      : val > myProgress.nextTarget;
+-  };
+-
+   const myPct = myProgress ? Math.round((myProgress.completedCount / targetCount) * 100) : 0;
+   const partnerPct = partnerProgress
+     ? Math.round((partnerProgress.completedCount / targetCount) * 100)
+@@ -165,8 +155,31 @@
+   const showPartnerAlmostDone =
+     quickEyes.phase === 'playing' && partnerRemaining > 0 && partnerRemaining <= 3;
+ 
+-  const canTapGrid =
+-    quickEyes.phase === 'playing' && !isLockedOut && myProgress?.finishedAt === null;
++  const canTapGrid = quickEyes.phase === 'playing' && !isLockedOut;
++
++  // "Cần tìm" label. In hidden mode the target is shown only during a reveal.
++  const myNext = myProgress?.nextTarget;
++  const findLabel =
++    myNext === null || myNext === undefined
++      ? '✓'
++      : myNext === HIDDEN_VALUE
++      ? reveal
++        ? String(reveal.value)
++        : '?'
++      : String(myNext);
++
++  const partnerNext = partnerProgress?.nextTarget;
++  const partnerFindSuffix =
++    partnerNext !== null && partnerNext !== undefined && partnerNext !== HIDDEN_VALUE
++      ? ` · ${t.qeFindLabel} ${partnerNext}`
++      : '';
++
++  const cellContent = (index: number, value: number): string => {
++    if (value !== HIDDEN_VALUE) return String(value);
++    if (completedSet.has(index)) return '✓';
++    if (reveal && reveal.index === index) return String(reveal.value);
++    return '?';
++  };
+ 
+   const matchInfo = (
+     <>
+@@ -252,9 +265,7 @@
+             </span>
+             <span className="shrink-0 whitespace-nowrap font-mono tabular-nums text-[#111217]/80">
+               {partnerProgress?.completedCount ?? 0}/{targetCount}
+-              {partnerProgress?.nextTarget !== null && partnerProgress?.nextTarget !== undefined
+-                ? ` · ${t.qeFindLabel} ${partnerProgress.nextTarget}`
+-                : ''}
++              {partnerFindSuffix}
+             </span>
+           </div>
+           <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#DFE5EB]">
+@@ -352,7 +363,7 @@
+             </div>
+           )}
+ 
+-          {/* 1s Penalty Lock Overlay */}
++          {/* Penalty Lock Overlay */}
+           {isLockedOut && quickEyes.phase === 'playing' && (
+             <div className="absolute inset-0 z-10 flex flex-col items-center justify-center rounded-2xl bg-[#EF223C]/18 backdrop-blur-[1px]">
+               <div className="flex items-center gap-2 rounded-xl bg-[#111217] px-4 py-2 text-xs font-bold text-white shadow-md">
+@@ -378,13 +389,8 @@
+                 );
+               }
+ 
+-              const completed = isCellCompleted(value);
+-              const isFlashingWrong = wrongValueFlash === value;
+-              const isHiddenMasked =
+-                quickEyes.config.hiddenMode &&
+-                quickEyes.phase === 'playing' &&
+-                !completed &&
+-                !(hiddenRevealActive && myProgress?.nextTarget === value);
++              const completed = completedSet.has(idx);
++              const isFlashingWrong = wrongIndexFlash === idx;
+ 
+               const fontClass =
+                 gridSize <= 4
+@@ -400,7 +406,7 @@
+                   disabled={!canTapGrid || completed}
+                   onClick={() => {
+                     if (canTapGrid && !completed) {
+-                      tapQuickEyes(value);
++                      tapQuickEyes(idx);
+                     }
+                   }}
+                   className={`flex items-center justify-center rounded-xl border font-mono font-bold tabular-nums transition-transform duration-100 select-none ${fontClass} ${
+@@ -411,7 +417,7 @@
+                       : 'border-[#111217]/15 bg-white text-[#111217] shadow-2xs hover:border-[#EF223C] hover:bg-[#DFE5EB]/30 active:scale-95 cursor-pointer'
+                   }`}
+                 >
+-                  {isHiddenMasked ? '?' : value}
++                  {cellContent(idx, value)}
+                 </button>
+               );
+             })}
+@@ -424,9 +430,9 @@
+             {t.qeFindLabel}
+           </span>
+           <span className="font-mono text-2xl font-extrabold tabular-nums text-[#EF223C]">
+-            {myProgress?.nextTarget ?? '✓'}
++            {findLabel}
+           </span>
+-          {quickEyes.config.hiddenMode && hiddenRevealActive && (
++          {hidden && reveal && (
+             <span className="inline-flex items-center gap-1 text-xs font-medium text-[#111217]/60">
+               <Eye className="h-3.5 w-3.5 text-[#EF223C]" />
+               <span>{t.qeHiddenRevealBtn}</span>

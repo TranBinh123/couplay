@@ -104,7 +104,10 @@ export function registerCaroSocket(io: Server, socket: Socket): void {
     const playerSymbol = caro.symbolsByPlayerId[player.id];
     if (!playerSymbol || playerSymbol !== caro.currentTurn) return;
 
-    const { row, col } = payload;
+    // payload may be missing or malformed; reading fields with ?. keeps the handler from throwing,
+    // because a throw inside a socket.io listener crashes the whole server process.
+    const row = payload?.row;
+    const col = payload?.col;
     const size = caro.config.size;
     if (
       !Number.isInteger(row) ||
