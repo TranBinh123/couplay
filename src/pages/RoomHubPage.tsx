@@ -277,7 +277,6 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
                 name: t.planeShooterName,
                 desc: t.planeShooterShort,
                 icon: Plane,
-                comingSoon: true,
               },
               {
                 id: 'dots' as GameType,
@@ -290,7 +289,6 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
               name: string;
               desc: string;
               icon: React.ComponentType<{ className?: string }>;
-              comingSoon?: boolean;
             }>
           ).map((item) => {
             const Icon = item.icon;
@@ -310,12 +308,6 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
                 {active && (
                   <span className="absolute top-2.5 right-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#EF223C] text-white shadow-2xs">
                     <Check className="h-3 w-3 stroke-[3]" />
-                  </span>
-                )}
-
-                {item.comingSoon && !active && (
-                  <span className="absolute top-2.5 right-2.5 rounded-full bg-[#F5C542] px-2.5 py-0.5 text-[10px] font-extrabold text-[#111217]">
-                    {t.comingSoonTag}
                   </span>
                 )}
 
