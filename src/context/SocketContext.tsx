@@ -46,6 +46,15 @@ interface RevealNotification {
   seq: number;
 }
 
+interface DotsCaptureNotice {
+  /** Boxes this player claimed with the last edge. */
+  count: number;
+  /** Boxes claimed in the current turn so far. */
+  combo: number;
+  /** Increments on every notice so repeats still trigger effects. */
+  seq: number;
+}
+
 interface SocketContextValue {
   socket: Socket | null;
   connectionStatus: ConnectionStatus;
@@ -59,6 +68,7 @@ interface SocketContextValue {
   clearSystemNotice: () => void;
   lastMistake: MistakeNotification | null;
   lastReveal: RevealNotification | null;
+  lastDotsCapture: DotsCaptureNotice | null;
   createRoom: (name: string) => Promise<{ ok: boolean; error?: string }>;
   joinRoom: (code: string, name: string) => Promise<{ ok: boolean; error?: string }>;
   leaveRoom: () => void;
@@ -78,6 +88,10 @@ interface SocketContextValue {
   setPlaneReady: (ready: boolean) => void;
   firePlaneShot: (coord: string) => void;
   rematchPlaneShooter: () => void;
+  startDots: () => void;
+  pickDotsTile: (slot: 0 | 1) => void;
+  drawDotsEdge: (edge: number) => void;
+  rematchDots: () => void;
 }
 
 const SocketContext = createContext<SocketContextValue | null>(null);
@@ -97,6 +111,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   } | null>(null);
   const [lastMistake, setLastMistake] = useState<MistakeNotification | null>(null);
   const [lastReveal, setLastReveal] = useState<RevealNotification | null>(null);
+  const [lastDotsCapture, setLastDotsCapture] = useState<DotsCaptureNotice | null>(null);
   const [myPlaneLayout, setMyPlaneLayout] = useState<PlanePlacement[]>([]);
 
   const socketRef = useRef<Socket | null>(null);
@@ -207,6 +222,16 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (Array.isArray(payload?.planes)) {
         setMyPlaneLayout(payload.planes);
       }
+    });
+
+    // Private: only the player who claimed boxes receives this (scores may be hidden).
+    socket.on('dots:captured', (payload: { count: number; combo: number }) => {
+      if (typeof payload?.count !== 'number' || typeof payload?.combo !== 'number') return;
+      setLastDotsCapture((prev) => ({
+        count: payload.count,
+        combo: payload.combo,
+        seq: (prev?.seq ?? 0) + 1,
+      }));
     });
 
     return () => {
@@ -343,6 +368,22 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     socketRef.current?.emit('planeShooter:rematch');
   }, []);
 
+  const startDots = useCallback(() => {
+    socketRef.current?.emit('dots:start');
+  }, []);
+
+  const pickDotsTile = useCallback((slot: 0 | 1) => {
+    socketRef.current?.emit('dots:pick', { slot });
+  }, []);
+
+  const drawDotsEdge = useCallback((edge: number) => {
+    socketRef.current?.emit('dots:drawEdge', { edge });
+  }, []);
+
+  const rematchDots = useCallback(() => {
+    socketRef.current?.emit('dots:rematch');
+  }, []);
+
   const clearSystemNotice = useCallback(() => setSystemNotice(null), []);
 
   return (
@@ -360,6 +401,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         clearSystemNotice,
         lastMistake,
         lastReveal,
+        lastDotsCapture,
         createRoom,
         joinRoom,
         leaveRoom,
@@ -379,6 +421,10 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         setPlaneReady,
         firePlaneShot,
         rematchPlaneShooter,
+        startDots,
+        pickDotsTile,
+        drawDotsEdge,
+        rematchDots,
       }}
     >
       {children}

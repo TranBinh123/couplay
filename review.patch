@@ -1,12 +1,12 @@
 diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/.npmrc couplay-main/.npmrc
 --- orig/couplay-main/.npmrc	1970-01-01 08:00:00.000000000 +0800
-+++ couplay-main/.npmrc	2026-12-03 14:40:38.779418902 +0700
++++ orig/couplay-main/.npmrc	2026-12-03 14:40:38.779418902 +0700
 @@ -0,0 +1,2 @@
 +# Peer ranges in this lockfile conflict (vite 8 vs esbuild 0.25); npm install fails without this.
 +legacy-peer-deps=true
 diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/bun.lock couplay-main/bun.lock
 --- orig/couplay-main/bun.lock	2026-12-03 14:15:33.000000000 +0700
-+++ couplay-main/bun.lock	2026-12-03 14:43:09.097943535 +0700
++++ orig/couplay-main/bun.lock	2026-12-03 14:43:09.097943535 +0700
 @@ -5,7 +5,6 @@
      "": {
        "name": "react-example",
@@ -235,7 +235,7 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
      "socket.io-client/debug/ms": ["ms@2.1.3", "", {}, "sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA=="],
 diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/package.json couplay-main/package.json
 --- orig/couplay-main/package.json	2026-12-03 14:15:33.000000000 +0700
-+++ couplay-main/package.json	2026-12-03 14:40:38.778331252 +0700
++++ orig/couplay-main/package.json	2026-12-03 14:40:38.778331252 +0700
 @@ -1,5 +1,5 @@
  {
 -  "name": "react-example",
@@ -253,10 +253,50 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
      "@vitejs/plugin-react": "^6.1.1",
 diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/server/rooms/roomManager.ts couplay-main/server/rooms/roomManager.ts
 --- orig/couplay-main/server/rooms/roomManager.ts	2026-12-03 14:15:33.000000000 +0700
-+++ couplay-main/server/rooms/roomManager.ts	2026-12-03 14:39:13.343863840 +0700
-@@ -146,7 +146,13 @@
++++ orig/couplay-main/server/rooms/roomManager.ts	2026-12-03 15:27:28.923735465 +0700
+@@ -1,6 +1,13 @@
+ import { DEFAULT_ROOM_CONFIG, RECONNECT_GRACE_MS } from '../../shared/constants';
+-import type { CaroConfig, GameType, Player, QuickEyesConfig, Room, RoomConfig } from '../../shared/types';
+-import { CARO_SIZES, CARO_TURN_OPTIONS, QUICK_EYES_GRID_SIZES, QUICK_EYES_TIME_OPTIONS } from '../../shared/constants';
++import type { CaroConfig, DotsConfig, GameType, Player, QuickEyesConfig, Room, RoomConfig } from '../../shared/types';
++import {
++  CARO_SIZES,
++  CARO_TURN_OPTIONS,
++  DOTS_SIZES,
++  QUICK_EYES_GRID_SIZES,
++  QUICK_EYES_TIME_OPTIONS,
++  ROOM_GAMES,
++} from '../../shared/constants';
+ 
+ const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+ 
+@@ -126,6 +133,12 @@
+       (value.turnSeconds === undefined || CARO_TURN_OPTIONS.includes(value.turnSeconds as CaroConfig['turnSeconds']));
+   }
+ 
++  public isValidDotsConfig(value: unknown): value is Partial<DotsConfig> {
++    if (!this.hasOnlyKeys(value, ['size', 'hideScores'])) return false;
++    return (value.size === undefined || DOTS_SIZES.includes(value.size as DotsConfig['size'])) &&
++      (value.hideScores === undefined || typeof value.hideScores === 'boolean');
++  }
++
+   public isValidQuickEyesConfig(value: unknown, currentGridSize = 5): value is Partial<QuickEyesConfig> {
+     if (!this.hasOnlyKeys(value, ['gridSize', 'targetCount', 'timeLimitSec', 'penaltyMode', 'order', 'hiddenMode'])) return false;
+     const gridSize = value.gridSize ?? currentGridSize;
+@@ -139,14 +152,22 @@
+   }
+ 
+   public updateRoomConfig(room: Room, input: unknown): Room | null {
+-    if (!this.hasOnlyKeys(input, ['selectedGame', 'caro', 'quickEyes'])) return null;
++    if (!this.hasOnlyKeys(input, ['selectedGame', 'caro', 'quickEyes', 'dots'])) return null;
+     const partial = input as Partial<RoomConfig>;
+-    if (partial.selectedGame !== undefined && !['caro', 'quickEyes', 'planeShooter'].includes(partial.selectedGame)) return null;
++    if (partial.selectedGame !== undefined && !ROOM_GAMES.includes(partial.selectedGame)) return null;
+     if (partial.caro !== undefined && !this.isValidCaroConfig(partial.caro)) return null;
      if (partial.quickEyes !== undefined && !this.isValidQuickEyesConfig(partial.quickEyes, room.config.quickEyes.gridSize)) return null;
++    if (partial.dots !== undefined && !this.isValidDotsConfig(partial.dots)) return null;
      if (partial.selectedGame !== undefined) room.config.selectedGame = partial.selectedGame;
++    if (partial.dots) room.config.dots = { ...room.config.dots, ...partial.dots };
      if (partial.caro) room.config.caro = { ...room.config.caro, ...partial.caro };
 -    if (partial.quickEyes) room.config.quickEyes = { ...room.config.quickEyes, ...partial.quickEyes };
 +    if (partial.quickEyes) {
@@ -269,7 +309,7 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
      return room;
    }
  
-@@ -162,7 +168,7 @@
+@@ -162,7 +183,7 @@
  
    public markDisconnected(
      socketId: string,
@@ -278,7 +318,7 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
    ): { room: Room; player: Player } | null {
      const code = this.socketToRoom.get(socketId);
      if (!code) return null;
-@@ -191,7 +197,7 @@
+@@ -191,7 +212,7 @@
        if (!target || target.connected) return;
  
        const updated = this.removePlayerFromRoom(code, player.id);
@@ -289,7 +329,7 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
      this.graceTimers.set(timerKey, timer);
 diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/server/sockets/caro.socket.ts couplay-main/server/sockets/caro.socket.ts
 --- orig/couplay-main/server/sockets/caro.socket.ts	2026-12-03 14:15:33.000000000 +0700
-+++ couplay-main/server/sockets/caro.socket.ts	2026-12-03 14:39:26.784912043 +0700
++++ orig/couplay-main/server/sockets/caro.socket.ts	2026-12-03 14:39:26.784912043 +0700
 @@ -104,7 +104,10 @@
      const playerSymbol = caro.symbolsByPlayerId[player.id];
      if (!playerSymbol || playerSymbol !== caro.currentTurn) return;
@@ -302,9 +342,198 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
      const size = caro.config.size;
      if (
        !Number.isInteger(row) ||
+diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/server/sockets/dots.socket.ts couplay-main/server/sockets/dots.socket.ts
+--- orig/couplay-main/server/sockets/dots.socket.ts	1970-01-01 08:00:00.000000000 +0800
++++ orig/couplay-main/server/sockets/dots.socket.ts	2026-12-03 15:27:28.923955424 +0700
+@@ -0,0 +1,185 @@
++import { randomInt } from 'node:crypto';
++import type { Server, Socket } from 'socket.io';
++import { DOTS_REVEAL_MS, DOTS_TILE_MAX, DOTS_TILE_MIN } from '../../shared/constants';
++import {
++  boxCount,
++  boxesOfEdge,
++  edgeCount,
++  edgesOfBox,
++  isValidEdgeIndex,
++} from '../../shared/dotsLogic';
++import type { DotsState, Room } from '../../shared/types';
++import { roomManager } from '../rooms/roomManager';
++import { emitRoomState } from './socketUtils';
++
++// Tile values are server-only until the reveal. Keyed by roomCode.
++const secretsByRoom = new Map<string, { tileValues: [number, number] }>();
++
++export function clearDotsSecrets(roomCode: string): void {
++  secretsByRoom.delete(roomCode);
++}
++
++function rollTileValues(): [number, number] {
++  return [
++    randomInt(DOTS_TILE_MIN, DOTS_TILE_MAX + 1),
++    randomInt(DOTS_TILE_MIN, DOTS_TILE_MAX + 1),
++  ];
++}
++
++export function startDotsMatch(io: Server, room: Room): void {
++  if (room.players.length < 2) return;
++
++  roomManager.clearGameTimers(room.code);
++  secretsByRoom.set(room.code, { tileValues: rollTileValues() });
++
++  const size = room.config.dots.size;
++  const state: DotsState = {
++    size,
++    phase: 'choose',
++    picksByPlayerId: {},
++    tileValues: [null, null],
++    firstPlayerId: null,
++    edgeOwners: Array<string | null>(edgeCount(size)).fill(null),
++    boxOwners: Array<string | null>(boxCount(size)).fill(null),
++    currentTurnPlayerId: null,
++    turnCaptures: 0,
++    lastMove: null,
++    winner: null,
++  };
++
++  room.config.selectedGame = 'dots';
++  room.status = 'playing';
++  room.game = { type: 'dots', data: state };
++  emitRoomState(io, room);
++}
++
++export function registerDotsSocket(io: Server, socket: Socket): void {
++  socket.on('dots:start', () => {
++    const room = roomManager.getRoomBySocket(socket.id);
++    if (!room) return;
++    const player = roomManager.getPlayerBySocket(room, socket.id);
++    // Starting is only allowed from the waiting room, never over a match in progress.
++    if (!player || player.role !== 'host' || room.players.length < 2 || room.status !== 'waiting') return;
++    startDotsMatch(io, room);
++  });
++
++  socket.on('dots:pick', (payload: { slot: number }) => {
++    const room = roomManager.getRoomBySocket(socket.id);
++    if (!room || room.game?.type !== 'dots') return;
++    const player = roomManager.getPlayerBySocket(room, socket.id);
++    if (!player) return;
++
++    const ds = room.game.data;
++    if (ds.phase !== 'choose' || ds.picksByPlayerId[player.id] !== undefined) return;
++    const slot = payload?.slot;
++    if (slot !== 0 && slot !== 1) return;
++    // Each tile belongs to one player only.
++    if (Object.values(ds.picksByPlayerId).includes(slot)) return;
++
++    ds.picksByPlayerId[player.id] = slot;
++    if (Object.keys(ds.picksByPlayerId).length < 2) {
++      emitRoomState(io, room);
++      return;
++    }
++
++    const secrets = secretsByRoom.get(room.code);
++    if (!secrets) return;
++    const [p1, p2] = room.players;
++    ds.tileValues = [secrets.tileValues[0], secrets.tileValues[1]];
++    const v1 = secrets.tileValues[ds.picksByPlayerId[p1.id]];
++    const v2 = secrets.tileValues[ds.picksByPlayerId[p2.id]];
++    ds.phase = 'reveal';
++    ds.firstPlayerId = v1 === v2 ? null : v1 > v2 ? p1.id : p2.id;
++    emitRoomState(io, room);
++
++    const timer = setTimeout(() => {
++      if (room.game?.type !== 'dots' || room.game.data !== ds || ds.phase !== 'reveal') return;
++      if (ds.firstPlayerId === null) {
++        // Tie: pick again with fresh tiles.
++        ds.phase = 'choose';
++        ds.picksByPlayerId = {};
++        ds.tileValues = [null, null];
++        secretsByRoom.set(room.code, { tileValues: rollTileValues() });
++      } else {
++        ds.phase = 'playing';
++        ds.currentTurnPlayerId = ds.firstPlayerId;
++        ds.turnCaptures = 0;
++      }
++      emitRoomState(io, room);
++    }, DOTS_REVEAL_MS);
++    roomManager.registerGameTimer(room.code, timer);
++  });
++
++  socket.on('dots:drawEdge', (payload: { edge: number }) => {
++    const room = roomManager.getRoomBySocket(socket.id);
++    if (!room || room.game?.type !== 'dots') return;
++    const player = roomManager.getPlayerBySocket(room, socket.id);
++    if (!player) return;
++
++    const ds = room.game.data;
++    if (ds.phase !== 'playing' || ds.currentTurnPlayerId !== player.id) return;
++
++    const edge = payload?.edge;
++    if (!isValidEdgeIndex(ds.size, edge)) return;
++    if (ds.edgeOwners[edge] !== null) return; // already drawn
++
++    ds.edgeOwners[edge] = player.id;
++
++    // A box is completed when all four of its edges are drawn and it is unclaimed.
++    const completed = boxesOfEdge(ds.size, edge).filter(
++      (box) =>
++        ds.boxOwners[box] === null &&
++        edgesOfBox(ds.size, box).every((e) => ds.edgeOwners[e] !== null)
++    );
++    for (const box of completed) {
++      ds.boxOwners[box] = player.id;
++    }
++
++    const captured = completed.length;
++    ds.lastMove = {
++      edge,
++      boxes: completed,
++      playerId: player.id,
++      captured,
++      timestamp: Date.now(),
++    };
++
++    if (captured > 0) {
++      // Completing a box keeps the turn and grants one more edge.
++      ds.turnCaptures += captured;
++      socket.emit('dots:captured', { count: captured, combo: ds.turnCaptures });
++    } else {
++      ds.turnCaptures = 0;
++      const other = room.players.find((p) => p.id !== player.id);
++      ds.currentTurnPlayerId = other ? other.id : null;
++    }
++
++    if (ds.boxOwners.every((owner) => owner !== null)) {
++      const [p1, p2] = room.players;
++      const c1 = ds.boxOwners.filter((owner) => owner === p1.id).length;
++      const c2 = ds.boxOwners.filter((owner) => owner === p2.id).length;
++      ds.phase = 'finished';
++      ds.currentTurnPlayerId = null;
++      ds.turnCaptures = 0;
++      ds.winner = c1 === c2 ? 'draw' : c1 > c2 ? p1.id : p2.id;
++      if (ds.winner !== 'draw') {
++        const winner = room.players.find((p) => p.id === ds.winner);
++        if (winner) winner.score += 1;
++      }
++      room.status = 'finished';
++      secretsByRoom.delete(room.code);
++      roomManager.clearGameTimers(room.code);
++    }
++
++    emitRoomState(io, room);
++  });
++
++  // Rematch only after the match ended, and only by the host.
++  socket.on('dots:rematch', () => {
++    const room = roomManager.getRoomBySocket(socket.id);
++    if (!room || room.players.length < 2 || room.status !== 'finished') return;
++    const player = roomManager.getPlayerBySocket(room, socket.id);
++    if (!player || player.role !== 'host') return;
++    startDotsMatch(io, room);
++  });
++}
 diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/server/sockets/planeShooter.socket.ts couplay-main/server/sockets/planeShooter.socket.ts
 --- orig/couplay-main/server/sockets/planeShooter.socket.ts	2026-12-03 14:15:33.000000000 +0700
-+++ couplay-main/server/sockets/planeShooter.socket.ts	2026-12-03 15:03:44.441597971 +0700
++++ orig/couplay-main/server/sockets/planeShooter.socket.ts	2026-12-03 15:03:44.441597971 +0700
 @@ -2,6 +2,7 @@
  import {
    evaluateShotAgainstFleet,
@@ -422,7 +651,7 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
  }
 diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/server/sockets/quickEyes.socket.ts couplay-main/server/sockets/quickEyes.socket.ts
 --- orig/couplay-main/server/sockets/quickEyes.socket.ts	2026-12-03 14:15:33.000000000 +0700
-+++ couplay-main/server/sockets/quickEyes.socket.ts	2026-12-03 15:02:49.567086180 +0700
++++ orig/couplay-main/server/sockets/quickEyes.socket.ts	2026-12-03 15:02:49.567086180 +0700
 @@ -1,5 +1,10 @@
  import type { Server, Socket } from 'socket.io';
  import {
@@ -700,7 +929,7 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
      if (!room || room.players.length < 2 || room.status !== 'finished') return;
 diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/server/sockets/registerSockets.ts couplay-main/server/sockets/registerSockets.ts
 --- orig/couplay-main/server/sockets/registerSockets.ts	2026-12-03 14:15:33.000000000 +0700
-+++ couplay-main/server/sockets/registerSockets.ts	2026-12-03 14:39:21.799243167 +0700
++++ orig/couplay-main/server/sockets/registerSockets.ts	2026-12-03 15:27:28.924696457 +0700
 @@ -1,5 +1,5 @@
  import type { Server, Socket } from 'socket.io';
 -import { REACTION_EMOJIS } from '../../shared/constants';
@@ -708,15 +937,23 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
  import type { EmojiReactionEvent, GameType, RoomConfig } from '../../shared/types';
  import { roomManager } from '../rooms/roomManager';
  import { registerCaroSocket } from './caro.socket';
-@@ -9,6 +9,7 @@
+@@ -8,7 +8,15 @@
+   getPlaneShooterSecretLayout,
    registerPlaneShooterSocket,
  } from './planeShooter.socket';
++import { clearDotsSecrets, registerDotsSocket } from './dots.socket';
  import { registerQuickEyesSocket } from './quickEyes.socket';
 +import { asString, emitRoomState, leaveOtherRooms, toPublicRoom } from './socketUtils';
++
++/** Drops every server-only game secret for a room (plane layouts, dots tile values). */
++function clearGameSecrets(roomCode: string): void {
++  clearPlaneShooterSecrets(roomCode);
++  clearDotsSecrets(roomCode);
++}
  
  export function registerSockets(io: Server): void {
    io.on('connection', (socket: Socket) => {
-@@ -21,18 +22,21 @@
+@@ -21,18 +29,21 @@
          payload: { playerId: string; playerName: string },
          ack?: (res: { ok: boolean; room?: unknown; error?: string }) => void
        ) => {
@@ -743,7 +980,7 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
        }
      );
  
-@@ -47,15 +51,17 @@
+@@ -47,15 +58,17 @@
            error?: string;
          }) => void
        ) => {
@@ -765,7 +1002,7 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
          );
  
          if (!result.ok) {
-@@ -63,24 +69,19 @@
+@@ -63,24 +76,19 @@
            return;
          }
  
@@ -797,7 +1034,7 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
        }
      );
  
-@@ -90,16 +91,20 @@
+@@ -90,16 +98,20 @@
        const player = roomManager.getPlayerBySocket(room, socket.id);
        if (!player || player.role !== 'host') return;
  
@@ -810,19 +1047,27 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
      socket.on('room:backToHub', (payload?: { selectedGame?: GameType }) => {
        const room = roomManager.getRoomBySocket(socket.id);
        if (!room) return;
+-      clearPlaneShooterSecrets(room.code);
+-      roomManager.returnToWaiting(room, payload?.selectedGame);
+-      io.to(room.code).emit('room:state', room);
 +      const selectedGame =
 +        payload?.selectedGame && ROOM_GAMES.includes(payload.selectedGame)
 +          ? payload.selectedGame
 +          : undefined;
-       clearPlaneShooterSecrets(room.code);
--      roomManager.returnToWaiting(room, payload?.selectedGame);
--      io.to(room.code).emit('room:state', room);
++      clearGameSecrets(room.code);
 +      roomManager.returnToWaiting(room, selectedGame);
 +      emitRoomState(io, room);
      });
  
      socket.on('room:leave', () => {
-@@ -113,7 +118,7 @@
+@@ -107,13 +119,13 @@
+       if (!result) return;
+       socket.leave(result.code);
+       if (!result.room || result.room.status === 'waiting') {
+-        clearPlaneShooterSecrets(result.code);
++        clearGameSecrets(result.code);
+       }
+       if (result.room) {
          io.to(result.code).emit('room:partnerLeft', {
            playerName: result.leftPlayer.name,
          });
@@ -831,7 +1076,7 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
        }
      });
  
-@@ -123,7 +128,7 @@
+@@ -123,7 +135,7 @@
        const player = roomManager.getPlayerBySocket(room, socket.id);
        if (!player) return;
  
@@ -840,8 +1085,11 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
        if (!REACTION_EMOJIS.includes(emoji as (typeof REACTION_EMOJIS)[number])) {
          return;
        }
-@@ -145,17 +150,23 @@
+@@ -143,19 +155,26 @@
+     registerCaroSocket(io, socket);
+     registerQuickEyesSocket(io, socket);
      registerPlaneShooterSocket(io, socket);
++    registerDotsSocket(io, socket);
  
      socket.on('disconnect', () => {
 -      const info = roomManager.markDisconnected(socket.id, (updatedRoom, removedPlayerId) => {
@@ -853,11 +1101,11 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
 +      const info = roomManager.markDisconnected(socket.id, (updatedRoom, removedPlayerId, roomCode) => {
 +        if (!updatedRoom) {
 +          // Last player gone and the room was deleted: drop its secrets too.
-+          clearPlaneShooterSecrets(roomCode);
++          clearGameSecrets(roomCode);
 +          return;
          }
 +        if (updatedRoom.status === 'waiting') {
-+          clearPlaneShooterSecrets(updatedRoom.code);
++          clearGameSecrets(updatedRoom.code);
 +        }
 +        io.to(updatedRoom.code).emit('room:partnerTimeoutLeft', {
 +          playerId: removedPlayerId,
@@ -873,12 +1121,12 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
    });
 diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/server/sockets/socketUtils.ts couplay-main/server/sockets/socketUtils.ts
 --- orig/couplay-main/server/sockets/socketUtils.ts	2026-12-03 14:15:33.000000000 +0700
-+++ couplay-main/server/sockets/socketUtils.ts	2026-12-03 15:02:49.566343519 +0700
-@@ -1,10 +1,80 @@
++++ orig/couplay-main/server/sockets/socketUtils.ts	2026-12-03 15:27:28.924411946 +0700
+@@ -1,10 +1,100 @@
 -import type { Server } from 'socket.io';
 -import type { Room } from '../../shared/types';
 +import type { Server, Socket } from 'socket.io';
-+import { HIDDEN_VALUE } from '../../shared/constants';
++import { DOTS_HIDDEN_OWNER, HIDDEN_VALUE } from '../../shared/constants';
 +import type { QuickEyesPlayerProgress, QuickEyesState, Room } from '../../shared/types';
  
 +/** Hidden Numbers mode keeps every value secret until the match finishes. */
@@ -897,6 +1145,26 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
 +export function toPublicRoom(room: Room): Room {
 +  const players = room.players.map((p) => ({ ...p, socketId: '' }));
 +  const game = room.game;
++
++  if (game?.type === 'dots') {
++    const ds = game.data;
++    // With hidden scores, nobody learns who owns which box until the match ends.
++    if (!room.config.dots.hideScores || ds.phase === 'finished') {
++      return { ...room, players, game };
++    }
++    return {
++      ...room,
++      players,
++      game: {
++        type: 'dots',
++        data: {
++          ...ds,
++          boxOwners: ds.boxOwners.map((owner) => (owner === null ? null : DOTS_HIDDEN_OWNER)),
++          lastMove: ds.lastMove ? { ...ds.lastMove, playerId: null } : null,
++        },
++      },
++    };
++  }
 +
 +  if (!game || game.type !== 'quickEyes') {
 +    return { ...room, players, game };
@@ -938,8 +1206,7 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
 +    room.game.data.serverNow = Date.now();
 +  } else if (room.game?.type === 'planeShooter') {
 +    room.game.data.serverNow = Date.now();
-   }
--  io.to(room.code).emit('room:state', room);
++  }
 +  io.to(room.code).emit('room:state', toPublicRoom(room));
 +}
 +
@@ -953,7 +1220,8 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
 +    if (roomName !== socket.id && roomName !== keep) {
 +      socket.leave(roomName);
 +    }
-+  }
+   }
+-  io.to(room.code).emit('room:state', room);
 +}
 +
 +/** Returns the value only when it is a string; otherwise an empty string. */
@@ -962,19 +1230,42 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
  }
 diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/shared/constants.ts couplay-main/shared/constants.ts
 --- orig/couplay-main/shared/constants.ts	2026-12-03 14:15:33.000000000 +0700
-+++ couplay-main/shared/constants.ts	2026-12-03 14:39:47.621890062 +0700
-@@ -1,6 +1,7 @@
++++ orig/couplay-main/shared/constants.ts	2026-12-03 15:27:13.074638712 +0700
+@@ -1,6 +1,9 @@
  import type {
    CaroConfig,
    CaroSize,
++  DotsConfig,
++  DotsSize,
 +  GameType,
    QuickEyesConfig,
    QuickEyesGridSize,
    RoomConfig,
-@@ -56,3 +57,14 @@
+@@ -51,8 +54,35 @@
+   hiddenMode: false,
+ };
+ 
++export const DOTS_SIZES: DotsSize[] = [3, 4, 5, 6];
++
++export const DEFAULT_DOTS_CONFIG: DotsConfig = {
++  size: 4,
++  hideScores: false,
++};
++
+ export const DEFAULT_ROOM_CONFIG: RoomConfig = {
+   selectedGame: 'caro',
    caro: DEFAULT_CARO_CONFIG,
    quickEyes: DEFAULT_QUICK_EYES_CONFIG,
++  dots: DEFAULT_DOTS_CONFIG,
  };
++
++/** Dots and Boxes: tile values range from DOTS_TILE_MIN to DOTS_TILE_MAX. */
++export const DOTS_TILE_MIN = 1;
++export const DOTS_TILE_MAX = 10;
++/** How long both tiles stay face-up before the first player is applied. */
++export const DOTS_REVEAL_MS = 2500;
++/** Placeholder owner sent to clients for every claimed box while scores are hidden. */
++export const DOTS_HIDDEN_OWNER = '__hidden__';
 +
 +/** Placeholder sent to clients in place of values they must not know (hidden mode). */
 +export const HIDDEN_VALUE = -1;
@@ -985,10 +1276,80 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
 +/** Countdown before a Quick Eyes match starts (3-2-1-GO). */
 +export const QUICK_EYES_COUNTDOWN_MS = 3200;
 +/** Games a room may select. */
-+export const ROOM_GAMES: GameType[] = ['caro', 'quickEyes', 'planeShooter'];
++export const ROOM_GAMES: GameType[] = ['caro', 'quickEyes', 'planeShooter', 'dots'];
+diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/shared/dotsLogic.ts couplay-main/shared/dotsLogic.ts
+--- orig/couplay-main/shared/dotsLogic.ts	1970-01-01 08:00:00.000000000 +0800
++++ orig/couplay-main/shared/dotsLogic.ts	2026-12-03 15:27:13.074860783 +0700
+@@ -0,0 +1,66 @@
++import type { DotsSize } from './types';
++
++/*
++ * Edge layout (size = boxes per side, dots = size + 1 per side):
++ * - Horizontal edge (row, col): joins dot (row, col) to (row, col + 1).
++ *   Index = row * size + col, row in 0..size, col in 0..size-1.
++ * - Vertical edge (row, col): joins dot (row, col) to (row + 1, col).
++ *   Index = H + row * (size + 1) + col, row in 0..size-1, col in 0..size.
++ *   H = size * (size + 1) is the number of horizontal edges.
++ * Box (row, col) has index row * size + col.
++ */
++
++export function edgeCount(size: DotsSize): number {
++  return 2 * size * (size + 1);
++}
++
++export function boxCount(size: DotsSize): number {
++  return size * size;
++}
++
++export function isValidEdgeIndex(size: DotsSize, index: unknown): index is number {
++  return Number.isInteger(index) && (index as number) >= 0 && (index as number) < edgeCount(size);
++}
++
++export function edgeGeometry(
++  size: DotsSize,
++  index: number
++): { orientation: 'h' | 'v'; row: number; col: number } {
++  const h = size * (size + 1);
++  if (index < h) {
++    return { orientation: 'h', row: Math.floor(index / size), col: index % size };
++  }
++  const j = index - h;
++  return {
++    orientation: 'v',
++    row: Math.floor(j / (size + 1)),
++    col: j % (size + 1),
++  };
++}
++
++/** The boxes (0, 1 or 2) that touch an edge. */
++export function boxesOfEdge(size: DotsSize, index: number): number[] {
++  const { orientation, row, col } = edgeGeometry(size, index);
++  const boxes: number[] = [];
++  if (orientation === 'h') {
++    if (row >= 1) boxes.push((row - 1) * size + col);
++    if (row <= size - 1) boxes.push(row * size + col);
++  } else {
++    if (col >= 1) boxes.push(row * size + col - 1);
++    if (col <= size - 1) boxes.push(row * size + col);
++  }
++  return boxes;
++}
++
++/** The four edges around a box: top, bottom, left, right. */
++export function edgesOfBox(size: DotsSize, box: number): number[] {
++  const row = Math.floor(box / size);
++  const col = box % size;
++  const h = size * (size + 1);
++  return [
++    row * size + col,
++    (row + 1) * size + col,
++    h + row * (size + 1) + col,
++    h + row * (size + 1) + col + 1,
++  ];
++}
 diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/shared/planeShooterLogic.ts couplay-main/shared/planeShooterLogic.ts
 --- orig/couplay-main/shared/planeShooterLogic.ts	2026-12-03 14:15:33.000000000 +0700
-+++ couplay-main/shared/planeShooterLogic.ts	2026-12-03 15:02:49.564553576 +0700
++++ orig/couplay-main/shared/planeShooterLogic.ts	2026-12-03 15:02:49.564553576 +0700
 @@ -8,6 +8,8 @@
  export const PLANE_GRID_SIZE = 10;
  export const PLANE_COUNT = 3;
@@ -1028,7 +1389,15 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
    let outOfBounds = false;
 diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/shared/types.ts couplay-main/shared/types.ts
 --- orig/couplay-main/shared/types.ts	2026-12-03 14:15:33.000000000 +0700
-+++ couplay-main/shared/types.ts	2026-12-03 15:02:49.564074803 +0700
++++ orig/couplay-main/shared/types.ts	2026-12-03 15:27:13.074220351 +0700
+@@ -1,6 +1,6 @@
+ export type Language = 'vi' | 'en';
+ 
+-export type GameType = 'caro' | 'quickEyes' | 'planeShooter';
++export type GameType = 'caro' | 'quickEyes' | 'planeShooter' | 'dots';
+ 
+ export type RoomStatus = 'waiting' | 'playing' | 'finished';
+ 
 @@ -80,9 +80,14 @@
  
  export interface QuickEyesPlayerProgress {
@@ -1054,7 +1423,7 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
    cells: (number | null)[];
    phase: 'countdown' | 'playing' | 'finished';
    /** Server timestamps (ms) */
-@@ -151,6 +156,10 @@
+@@ -151,14 +156,63 @@
      remainingAfter: number;
    } | null;
    winner: string | null;
@@ -1065,10 +1434,88 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
    /** Populated ONLY when phase === 'finished' so opponents cannot inspect layouts mid-game */
    revealedLayoutsByPlayerId: Record<string, PlanePlacement[]> | null;
  }
+ 
++// ==========================================
++// Game 4: Dots and Boxes (Nối Điểm)
++// ==========================================
++/** Number of boxes per side. The grid has (size+1) x (size+1) dots. */
++export type DotsSize = 3 | 4 | 5 | 6;
++
++export interface DotsConfig {
++  size: DotsSize;
++  /** When true, box owners and scores stay hidden until the match ends. */
++  hideScores: boolean;
++}
++
++export type DotsPick = 0 | 1;
++
++export interface DotsLastMove {
++  edge: number;
++  /** Boxes completed by this edge (empty when the turn passed). */
++  boxes: number[];
++  /** Null while scores are hidden; the mover is then told privately. */
++  playerId: string | null;
++  captured: number;
++  timestamp: number;
++}
++
++export interface DotsState {
++  size: DotsSize;
++  /** 'choose': players pick a hidden tile. 'reveal': both tiles are shown for a moment. */
++  phase: 'choose' | 'reveal' | 'playing' | 'finished';
++  picksByPlayerId: Record<string, DotsPick>;
++  /** Null until both players have picked; values are never sent before that. */
++  tileValues: [number | null, number | null];
++  /** Who goes first after the reveal. Null on a tie (picks restart). */
++  firstPlayerId: string | null;
++  /** Edge index -> player who drew it, or null. */
++  edgeOwners: (string | null)[];
++  /** Box index -> player who claimed it, or null. */
++  boxOwners: (string | null)[];
++  currentTurnPlayerId: string | null;
++  /** Boxes claimed so far in the current turn (drives the COMBO badge). */
++  turnCaptures: number;
++  lastMove: DotsLastMove | null;
++  winner: string | 'draw' | null;
++}
++
+ export type ActiveGameState =
+   | { type: 'caro'; data: CaroState }
+   | { type: 'quickEyes'; data: QuickEyesState }
+-  | { type: 'planeShooter'; data: PlaneShooterState };
++  | { type: 'planeShooter'; data: PlaneShooterState }
++  | { type: 'dots'; data: DotsState };
+ 
+ // ==========================================
+ // Room & Reactions
+@@ -167,6 +221,7 @@
+   selectedGame: GameType;
+   caro: CaroConfig;
+   quickEyes: QuickEyesConfig;
++  dots: DotsConfig;
+ }
+ 
+ export interface Room {
 diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/src/App.tsx couplay-main/src/App.tsx
 --- orig/couplay-main/src/App.tsx	2026-12-03 14:15:33.000000000 +0700
-+++ couplay-main/src/App.tsx	2026-12-03 14:40:38.777748833 +0700
-@@ -42,12 +42,12 @@
++++ orig/couplay-main/src/App.tsx	2026-12-03 15:27:38.867051864 +0700
+@@ -11,6 +11,7 @@
+ import { LanguageProvider } from './context/LanguageContext';
+ import { SocketProvider, useSocket } from './context/SocketContext';
+ import { CaroGame } from './games/Caro/CaroGame';
++import { DotsGame } from './games/Dots/DotsGame';
+ import { PlaneShooterGame } from './games/PlaneShooter/PlaneShooterGame';
+ import { QuickEyesGame } from './games/QuickEyes/QuickEyesGame';
+ import { useCustomAssets } from './hooks/useCustomAssets';
+@@ -38,16 +39,20 @@
+       return <PlaneShooterGame room={room} planeShooter={room.game.data} />;
+     }
+ 
++    if (room.game?.type === 'dots') {
++      return <DotsGame room={room} dots={room.game.data} />;
++    }
++
+     return <RoomHubPage room={room} trophyUrl={trophyUrl} />;
    };
  
    return (
@@ -1085,8 +1532,8 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
          {renderContent()}
 diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/src/context/SocketContext.tsx couplay-main/src/context/SocketContext.tsx
 --- orig/couplay-main/src/context/SocketContext.tsx	2026-12-03 14:15:33.000000000 +0700
-+++ couplay-main/src/context/SocketContext.tsx	2026-12-03 14:40:03.370242139 +0700
-@@ -30,12 +30,22 @@
++++ orig/couplay-main/src/context/SocketContext.tsx	2026-12-03 15:29:09.417854889 +0700
+@@ -30,12 +30,31 @@
  export type ConnectionStatus = 'connected' | 'reconnecting' | 'disconnected';
  
  interface MistakeNotification {
@@ -1107,18 +1554,28 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
 +  seq: number;
 +}
 +
++interface DotsCaptureNotice {
++  /** Boxes this player claimed with the last edge. */
++  count: number;
++  /** Boxes claimed in the current turn so far. */
++  combo: number;
++  /** Increments on every notice so repeats still trigger effects. */
++  seq: number;
++}
++
  interface SocketContextValue {
    socket: Socket | null;
    connectionStatus: ConnectionStatus;
-@@ -48,6 +58,7 @@
+@@ -48,6 +67,8 @@
    systemNotice: { type: 'partnerLeft' | 'partnerTimeout'; playerName?: string } | null;
    clearSystemNotice: () => void;
    lastMistake: MistakeNotification | null;
 +  lastReveal: RevealNotification | null;
++  lastDotsCapture: DotsCaptureNotice | null;
    createRoom: (name: string) => Promise<{ ok: boolean; error?: string }>;
    joinRoom: (code: string, name: string) => Promise<{ ok: boolean; error?: string }>;
    leaveRoom: () => void;
-@@ -58,7 +69,7 @@
+@@ -58,7 +79,7 @@
    makeCaroMove: (row: number, col: number) => void;
    rematchCaro: (config?: Partial<CaroConfig>) => void;
    startQuickEyes: (config?: Partial<QuickEyesConfig>) => void;
@@ -1127,11 +1584,23 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
    rematchQuickEyes: (config?: Partial<QuickEyesConfig>) => void;
    myPlaneLayout: PlanePlacement[];
    startPlaneShooter: () => void;
-@@ -85,11 +96,10 @@
+@@ -67,6 +88,10 @@
+   setPlaneReady: (ready: boolean) => void;
+   firePlaneShot: (coord: string) => void;
+   rematchPlaneShooter: () => void;
++  startDots: () => void;
++  pickDotsTile: (slot: 0 | 1) => void;
++  drawDotsEdge: (edge: number) => void;
++  rematchDots: () => void;
+ }
+ 
+ const SocketContext = createContext<SocketContextValue | null>(null);
+@@ -85,11 +110,11 @@
      playerName?: string;
    } | null>(null);
    const [lastMistake, setLastMistake] = useState<MistakeNotification | null>(null);
 +  const [lastReveal, setLastReveal] = useState<RevealNotification | null>(null);
++  const [lastDotsCapture, setLastDotsCapture] = useState<DotsCaptureNotice | null>(null);
    const [myPlaneLayout, setMyPlaneLayout] = useState<PlanePlacement[]>([]);
  
    const socketRef = useRef<Socket | null>(null);
@@ -1140,7 +1609,7 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
  
    const setNickname = useCallback((name: string) => {
      setNicknameState(name);
-@@ -176,7 +186,8 @@
+@@ -176,7 +201,8 @@
      socket.on(
        'quickEyes:mistake',
        (payload: {
@@ -1150,7 +1619,7 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
          penaltyMode: QuickEyesConfig['penaltyMode'];
          lockDurationMs: number;
        }) => {
-@@ -185,6 +196,13 @@
+@@ -185,12 +211,29 @@
        }
      );
  
@@ -1164,7 +1633,23 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
      socket.on('planeShooter:myLayout', (payload: { planes: PlanePlacement[] }) => {
        if (Array.isArray(payload?.planes)) {
          setMyPlaneLayout(payload.planes);
-@@ -292,8 +310,8 @@
+       }
+     });
+ 
++    // Private: only the player who claimed boxes receives this (scores may be hidden).
++    socket.on('dots:captured', (payload: { count: number; combo: number }) => {
++      if (typeof payload?.count !== 'number' || typeof payload?.combo !== 'number') return;
++      setLastDotsCapture((prev) => ({
++        count: payload.count,
++        combo: payload.combo,
++        seq: (prev?.seq ?? 0) + 1,
++      }));
++    });
++
+     return () => {
+       socket.disconnect();
+       socketRef.current = null;
+@@ -292,8 +335,8 @@
      socketRef.current?.emit('quickEyes:start', { config });
    }, []);
  
@@ -1175,17 +1660,607 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
    }, []);
  
    const rematchQuickEyes = useCallback((config?: Partial<QuickEyesConfig>) => {
-@@ -341,6 +359,7 @@
+@@ -325,6 +368,22 @@
+     socketRef.current?.emit('planeShooter:rematch');
+   }, []);
+ 
++  const startDots = useCallback(() => {
++    socketRef.current?.emit('dots:start');
++  }, []);
++
++  const pickDotsTile = useCallback((slot: 0 | 1) => {
++    socketRef.current?.emit('dots:pick', { slot });
++  }, []);
++
++  const drawDotsEdge = useCallback((edge: number) => {
++    socketRef.current?.emit('dots:drawEdge', { edge });
++  }, []);
++
++  const rematchDots = useCallback(() => {
++    socketRef.current?.emit('dots:rematch');
++  }, []);
++
+   const clearSystemNotice = useCallback(() => setSystemNotice(null), []);
+ 
+   return (
+@@ -341,6 +400,8 @@
          systemNotice,
          clearSystemNotice,
          lastMistake,
 +        lastReveal,
++        lastDotsCapture,
          createRoom,
          joinRoom,
          leaveRoom,
+@@ -360,6 +421,10 @@
+         setPlaneReady,
+         firePlaneShot,
+         rematchPlaneShooter,
++        startDots,
++        pickDotsTile,
++        drawDotsEdge,
++        rematchDots,
+       }}
+     >
+       {children}
+diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/src/games/Dots/DotsGame.tsx couplay-main/src/games/Dots/DotsGame.tsx
+--- orig/couplay-main/src/games/Dots/DotsGame.tsx	1970-01-01 08:00:00.000000000 +0800
++++ orig/couplay-main/src/games/Dots/DotsGame.tsx	2026-12-03 15:28:55.154495769 +0700
+@@ -0,0 +1,551 @@
++import { Eraser, Pencil, RotateCcw, Tag, Trophy } from 'lucide-react';
++import React, { useEffect, useMemo, useRef, useState } from 'react';
++import { DOTS_HIDDEN_OWNER } from '../../../shared/constants';
++import {
++  boxCount,
++  boxesOfEdge,
++  edgeCount,
++  edgeGeometry,
++  edgesOfBox,
++} from '../../../shared/dotsLogic';
++import type { DotsPick, DotsState, Room } from '../../../shared/types';
++import { useLanguage } from '../../context/LanguageContext';
++import { useSocket } from '../../context/SocketContext';
++import { soundFx } from '../../utils/soundFx';
++
++type Mode = 'draw' | 'mark';
++type MarkKind = 'neutral' | 'danger' | 'safe';
++
++const UNIT = 52;
++const PAD = 26;
++const HIT_WIDTH = 26;
++const PINK = '#F472B6';
++const BLUE = '#38BDF8';
++const HIDDEN_FILL = '#CBD5E1';
++const MARK_COLORS: Record<MarkKind, string> = {
++  neutral: '#111217',
++  danger: '#EF223C',
++  safe: '#16A34A',
++};
++
++interface DotsGameProps {
++  room: Room;
++  dots: DotsState;
++}
++
++export const DotsGame: React.FC<DotsGameProps> = ({ room, dots }) => {
++  const { t } = useLanguage();
++  const {
++    playerId,
++    lastDotsCapture,
++    pickDotsTile,
++    drawDotsEdge,
++    rematchDots,
++    backToHub,
++  } = useSocket();
++
++  const [mode, setMode] = useState<Mode>('draw');
++  const [markKind, setMarkKind] = useState<MarkKind>('neutral');
++  // Private to this player. Keys: 'e<edgeIndex>' or 'b<boxIndex>'.
++  const [markers, setMarkers] = useState<Record<string, MarkKind>>({});
++  const [hoverEdge, setHoverEdge] = useState<number | null>(null);
++  const [notice, setNotice] = useState<{ text: string; seq: number } | null>(null);
++  const [captureToast, setCaptureToast] = useState<{ text: string; seq: number } | null>(null);
++  const [comboBadge, setComboBadge] = useState<{ n: number; seq: number } | null>(null);
++  const lastSeenMoveRef = useRef<number>(dots.lastMove?.timestamp ?? 0);
++
++  const size = dots.size;
++  const me = room.players.find((p) => p.id === playerId);
++  const partner = room.players.find((p) => p.id !== playerId);
++  const myTurn = dots.phase === 'playing' && dots.currentTurnPlayerId === playerId;
++  const scoresHidden = room.config.dots.hideScores && dots.phase !== 'finished';
++  const iPicked = dots.picksByPlayerId[playerId] !== undefined;
++
++  const colorOf = (owner: string | null): string => {
++    if (owner === null) return 'transparent';
++    if (owner === DOTS_HIDDEN_OWNER) return HIDDEN_FILL;
++    const p = room.players.find((x) => x.id === owner);
++    return p?.role === 'guest' ? BLUE : PINK;
++  };
++  const symbolOf = (owner: string | null): string => {
++    const p = room.players.find((x) => x.id === owner);
++    return p?.role === 'guest' ? '🥑' : '🍊';
++  };
++
++  const myCount = dots.boxOwners.filter((o) => o === playerId).length;
++  const partnerCount = partner ? dots.boxOwners.filter((o) => o === partner.id).length : 0;
++  const myScoreLabel = scoresHidden ? '?' : myCount;
++  const partnerScoreLabel = scoresHidden ? '?' : partnerCount;
++
++  // Hover preview: boxes the hovered edge would close.
++  const previewBoxes = useMemo(() => {
++    if (hoverEdge === null || !myTurn || mode !== 'draw') return new Set<number>();
++    if (dots.edgeOwners[hoverEdge] !== null) return new Set<number>();
++    return new Set(
++      boxesOfEdge(size, hoverEdge).filter(
++        (box) =>
++          dots.boxOwners[box] === null &&
++          edgesOfBox(size, box).every((e) => e === hoverEdge || dots.edgeOwners[e] !== null)
++      )
++    );
++  }, [hoverEdge, myTurn, mode, dots.edgeOwners, dots.boxOwners, size]);
++
++  // Markers are private scratch notes: clear them whenever a new match starts choosing.
++  useEffect(() => {
++    if (dots.phase === 'choose') setMarkers({});
++  }, [dots.phase]);
++
++  // Short-lived feedback messages.
++  useEffect(() => {
++    if (!notice) return;
++    const id = window.setTimeout(() => setNotice(null), 1600);
++    return () => window.clearTimeout(id);
++  }, [notice]);
++
++  useEffect(() => {
++    if (!captureToast) return;
++    const id = window.setTimeout(() => setCaptureToast(null), 2200);
++    return () => window.clearTimeout(id);
++  }, [captureToast]);
++
++  useEffect(() => {
++    if (!comboBadge) return;
++    const id = window.setTimeout(() => setComboBadge(null), 1400);
++    return () => window.clearTimeout(id);
++  }, [comboBadge]);
++
++  // Private capture feedback for the player who claimed boxes.
++  const captureSeq = lastDotsCapture?.seq ?? 0;
++  useEffect(() => {
++    if (!lastDotsCapture) return;
++    setCaptureToast({ text: t.dotsCaptureYou(lastDotsCapture.count), seq: lastDotsCapture.seq });
++    if (lastDotsCapture.combo >= 2) {
++      setComboBadge({ n: lastDotsCapture.combo, seq: lastDotsCapture.seq });
++      soundFx.playDotsCombo();
++    } else {
++      soundFx.playDotsCapture();
++    }
++    // Only react to new notices, not to re-renders.
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }, [captureSeq]);
++
++  // Sound for every edge drawn (either player). Skips the move already on screen at mount.
++  const moveTs = dots.lastMove?.timestamp ?? 0;
++  useEffect(() => {
++    if (!dots.lastMove || moveTs === lastSeenMoveRef.current) return;
++    lastSeenMoveRef.current = moveTs;
++    soundFx.playDotsDraw();
++    const mover = dots.lastMove.playerId;
++    if (dots.lastMove.captured > 0 && mover !== null && mover !== playerId) {
++      soundFx.playDotsCapture();
++    }
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }, [moveTs]);
++
++  const toggleMarker = (key: string) => {
++    setMarkers((prev) => {
++      const next = { ...prev };
++      if (prev[key] === markKind) delete next[key];
++      else next[key] = markKind;
++      return next;
++    });
++  };
++
++  const onEdgeClick = (idx: number) => {
++    if (dots.phase !== 'playing') return;
++    if (mode === 'mark') {
++      if (dots.edgeOwners[idx] !== null) {
++        setNotice({ text: t.dotsCannotMarkDrawn, seq: Date.now() });
++        return;
++      }
++      toggleMarker(`e${idx}`);
++      return;
++    }
++    if (dots.edgeOwners[idx] !== null) return;
++    if (!myTurn) {
++      setNotice({ text: t.dotsNotYourTurn, seq: Date.now() });
++      return;
++    }
++    drawDotsEdge(idx);
++  };
++
++  const onBoxClick = (box: number) => {
++    if (dots.phase !== 'playing' || mode !== 'mark') return;
++    if (dots.boxOwners[box] !== null) return;
++    toggleMarker(`b${box}`);
++  };
++
++  // ---------- geometry ----------
++  const width = PAD * 2 + size * UNIT;
++  const dotX = (col: number) => PAD + col * UNIT;
++  const dotY = (row: number) => PAD + row * UNIT;
++
++  const edges = Array.from({ length: edgeCount(size) }, (_, idx) => {
++    const g = edgeGeometry(size, idx);
++    const x1 = dotX(g.col);
++    const y1 = dotY(g.row);
++    const x2 = g.orientation === 'h' ? dotX(g.col + 1) : x1;
++    const y2 = g.orientation === 'h' ? y1 : dotY(g.row + 1);
++    return { idx, x1, y1, x2, y2, mx: (x1 + x2) / 2, my: (y1 + y2) / 2 };
++  });
++
++  const boxes = Array.from({ length: boxCount(size) }, (_, b) => {
++    const row = Math.floor(b / size);
++    const col = b % size;
++    return { b, x: dotX(col), y: dotY(row), cx: dotX(col) + UNIT / 2, cy: dotY(row) + UNIT / 2 };
++  });
++
++  const renderMarker = (kind: MarkKind, x: number, y: number, key: string) => {
++    if (kind === 'neutral') {
++      return (
++        <g key={key} pointerEvents="none" fill={MARK_COLORS.neutral} opacity={0.75}>
++          <circle cx={x - 6} cy={y} r={2.2} />
++          <circle cx={x} cy={y} r={2.2} />
++          <circle cx={x + 6} cy={y} r={2.2} />
++        </g>
++      );
++    }
++    return (
++      <circle
++        key={key}
++        pointerEvents="none"
++        cx={x}
++        cy={y}
++        r={6}
++        fill={MARK_COLORS[kind]}
++        stroke="#FFFFFF"
++        strokeWidth={1.5}
++      />
++    );
++  };
++
++  const myColor = colorOf(playerId);
++  const canHoverPreview = myTurn && mode === 'draw';
++
++  // ---------- phase panel (choose / reveal) ----------
++  const ownerOfSlot = (slot: DotsPick): string | null => {
++    const entry = Object.entries(dots.picksByPlayerId).find(([, s]) => s === slot);
++    return entry ? entry[0] : null;
++  };
++  const nameOf = (id: string | null) => room.players.find((p) => p.id === id)?.name ?? '';
++  const firstName = nameOf(dots.firstPlayerId);
++
++  const renderTile = (slot: DotsPick) => {
++    const holder = ownerOfSlot(slot);
++    const revealed = dots.phase !== 'choose';
++    const value = revealed ? dots.tileValues[slot] : null;
++    const canPick = dots.phase === 'choose' && !iPicked && holder === null;
++    const holderLabel =
++      holder === null
++        ? ''
++        : holder === playerId
++        ? t.dotsYouPicked
++        : t.dotsPickedBy(nameOf(holder));
++    return (
++      <button
++        key={slot}
++        type="button"
++        disabled={!canPick}
++        onClick={() => pickDotsTile(slot)}
++        className={`flex h-28 w-24 flex-col items-center justify-center gap-1 rounded-2xl border-2 transition-transform sm:h-32 sm:w-28 ${
++          holder !== null ? 'border-[#111217]/25 bg-[#F3F8FE]' : 'border-[#111217]/15 bg-white'
++        } ${canPick ? 'cursor-pointer hover:scale-[1.04] hover:border-[#EF223C]' : 'cursor-default'}`}
++      >
++        {value !== null ? (
++          <span key={`v-${dots.phase}`} className="animate-dots-pop font-mono text-4xl font-extrabold text-[#111217] tabular-nums">
++            {value}
++          </span>
++        ) : (
++          <span className="font-mono text-4xl font-extrabold text-[#111217]/40">?</span>
++        )}
++        <span className="min-h-[1rem] px-1 text-center text-[11px] font-semibold text-[#111217]/70">
++          {holderLabel}
++        </span>
++      </button>
++    );
++  };
++
++  const phasePanel =
++    dots.phase === 'choose' || dots.phase === 'reveal' ? (
++      <div className="mb-4 rounded-2xl border border-[#111217]/12 bg-white p-4 text-center shadow-xs">
++        <h3 className="text-sm font-extrabold text-[#111217]">{t.dotsChooseTitle}</h3>
++        {dots.phase === 'choose' && (
++          <p className="mt-1 text-xs text-[#111217]/70">
++            {iPicked ? t.dotsWaitingPartnerPick : t.dotsChooseHint}
++          </p>
++        )}
++        <div className="mt-3 flex justify-center gap-4">
++          {renderTile(0)}
++          {renderTile(1)}
++        </div>
++        {dots.phase === 'reveal' && (
++          <p className="mt-3 text-sm font-extrabold text-[#EF223C]">
++            {dots.firstPlayerId === null ? t.dotsTieRepick : t.dotsFirstPlayer(firstName)}
++          </p>
++        )}
++      </div>
++    ) : null;
++
++  // ---------- final overlay ----------
++  const finishedText =
++    dots.winner === 'draw' ? t.dotsDraw : dots.winner === playerId ? t.dotsWinYou : t.dotsWinPartner;
++
++  return (
++    <div className="mx-auto flex w-full max-w-[560px] flex-col items-center px-4 pb-8 pt-2">
++      {dots.phase === 'finished' && (
++        <div
++          className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[#111217]/55 px-4 py-6 backdrop-blur-sm"
++          role="dialog"
++          aria-modal="true"
++          aria-label={t.finished}
++        >
++          <div className="my-auto w-full max-w-md rounded-2xl border border-white/70 bg-white p-5 text-center shadow-2xl sm:p-6">
++            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#EF223C]/10 text-[#EF223C]">
++              <Trophy className="h-6 w-6" />
++            </div>
++            <h3 className="text-lg font-extrabold text-[#111217]">{finishedText}</h3>
++            <p className="mt-1 font-mono text-xs text-[#111217]/70 tabular-nums">
++              {t.dotsScoreLine(myCount, partnerCount)}
++            </p>
++            <div className="mt-5 flex flex-col items-stretch justify-center gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
++              {me?.role === 'host' && (
++                <button
++                  type="button"
++                  onClick={() => rematchDots()}
++                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#EF223C] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#d41c34] cursor-pointer"
++                >
++                  <RotateCcw className="h-4 w-4" />
++                  <span>{t.playAgain}</span>
++                </button>
++              )}
++              <button
++                type="button"
++                onClick={() => backToHub('dots')}
++                className="rounded-xl bg-[#DFE5EB] px-4 py-3 text-sm font-semibold text-[#111217] transition-colors hover:bg-[#cfd8e1] cursor-pointer"
++              >
++                {t.backToHub}
++              </button>
++            </div>
++          </div>
++        </div>
++      )}
++
++      {/* Header: scores and turn */}
++      <div className="mb-3 flex w-full flex-wrap items-center justify-between gap-2">
++        <div className="flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-extrabold text-[#111217] shadow-xs">
++          <span className="inline-block h-3 w-3 rounded-full" style={{ backgroundColor: myColor }} />
++          <span className="tabular-nums">{t.dotsScoreLine(myScoreLabel, partnerScoreLabel)}</span>
++        </div>
++        <span className="text-[11px] font-semibold text-[#111217]/60">{t.dotsGridLabel(size)}</span>
++      </div>
++
++      {dots.phase === 'playing' && (
++        <div
++          className={`mb-3 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-extrabold ${
++            myTurn ? 'bg-[#EF223C] text-white shadow-sm' : 'bg-[#DFE5EB] text-[#111217]'
++          }`}
++        >
++          <span>{myTurn ? t.dotsTurnYou : `${t.dotsTurnPartner}${partner ? `: ${partner.name}` : ''}`}</span>
++        </div>
++      )}
++
++      {phasePanel}
++
++      {/* Toolbar */}
++      {dots.phase === 'playing' && (
++        <div className="mb-3 flex flex-wrap items-center justify-center gap-2">
++          <button
++            type="button"
++            onClick={() => setMode('draw')}
++            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer ${
++              mode === 'draw' ? 'bg-[#111217] text-white' : 'bg-white text-[#111217] border border-[#111217]/12'
++            }`}
++          >
++            <Pencil className="h-3.5 w-3.5" />
++            <span>{t.dotsModeDraw}</span>
++          </button>
++          <button
++            type="button"
++            onClick={() => setMode('mark')}
++            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer ${
++              mode === 'mark' ? 'bg-[#111217] text-white' : 'bg-white text-[#111217] border border-[#111217]/12'
++            }`}
++          >
++            <Tag className="h-3.5 w-3.5" />
++            <span>{t.dotsModeMark}</span>
++          </button>
++          {mode === 'mark' && (
++            <>
++              {(['neutral', 'danger', 'safe'] as MarkKind[]).map((kind) => (
++                <button
++                  key={kind}
++                  type="button"
++                  onClick={() => setMarkKind(kind)}
++                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-bold cursor-pointer ${
++                    markKind === kind ? 'border-[#111217] bg-white' : 'border-[#111217]/12 bg-white/70'
++                  }`}
++                >
++                  <span
++                    className="inline-block h-3 w-3 rounded-full"
++                    style={{ backgroundColor: MARK_COLORS[kind] }}
++                  />
++                  <span>
++                    {kind === 'neutral' ? t.dotsMarkNeutral : kind === 'danger' ? t.dotsMarkDanger : t.dotsMarkSafe}
++                  </span>
++                </button>
++              ))}
++              <button
++                type="button"
++                onClick={() => setMarkers({})}
++                className="inline-flex items-center gap-1.5 rounded-full bg-[#DFE5EB] px-3 py-2 text-xs font-bold text-[#111217] cursor-pointer"
++              >
++                <Eraser className="h-3.5 w-3.5" />
++                <span>{t.dotsClearMarks}</span>
++              </button>
++            </>
++          )}
++        </div>
++      )}
++
++      {/* Board */}
++      <div className="relative w-full">
++        {captureToast && (
++          <div className="pointer-events-none absolute left-1/2 top-2 z-20 -translate-x-1/2 whitespace-nowrap rounded-xl bg-[#111217] px-4 py-2 text-xs font-bold text-white shadow-lg">
++            {captureToast.text}
++          </div>
++        )}
++        {notice && (
++          <div className="pointer-events-none absolute left-1/2 top-2 z-20 -translate-x-1/2 whitespace-nowrap rounded-xl bg-[#EF223C] px-4 py-2 text-xs font-bold text-white shadow-lg">
++            {notice.text}
++          </div>
++        )}
++        {comboBadge && (
++          <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
++            <span
++              key={comboBadge.seq}
++              className="animate-dots-combo rounded-2xl bg-[#EF223C] px-6 py-3 font-mono text-3xl font-extrabold text-white shadow-xl"
++            >
++              {t.dotsCombo(comboBadge.n)}
++            </span>
++          </div>
++        )}
++
++        <div
++          className={`w-full rounded-2xl border border-[#111217]/15 bg-white p-2 shadow-sm transition-opacity sm:p-3 ${
++            dots.phase === 'choose' || dots.phase === 'reveal' ? 'opacity-45' : ''
++          }`}
++        >
++          <svg
++            viewBox={`0 0 ${width} ${width}`}
++            className="block w-full touch-manipulation select-none"
++            role="img"
++            aria-label={t.dotsGridLabel(size)}
++          >
++            {/* Claimed boxes and hover preview */}
++            {boxes.map(({ b, x, y, cx, cy }) => {
++              const owner = dots.boxOwners[b];
++              const preview = previewBoxes.has(b);
++              const markerKind = markers[`b${b}`];
++              return (
++                <g key={`box-${b}-${owner ?? 'none'}`}>
++                  {owner !== null ? (
++                    <g className="animate-dots-pop" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
++                      <rect x={x} y={y} width={UNIT} height={UNIT} fill={colorOf(owner)} rx={4} />
++                      {owner !== DOTS_HIDDEN_OWNER ? (
++                        <text x={cx} y={cy} textAnchor="middle" dominantBaseline="central" fontSize={24}>
++                          {symbolOf(owner)}
++                        </text>
++                      ) : (
++                        <text x={cx} y={cy} textAnchor="middle" dominantBaseline="central" fontSize={20} fill="#111217" opacity={0.5}>
++                          ?
++                        </text>
++                      )}
++                    </g>
++                  ) : (
++                    <>
++                      {preview && (
++                        <rect x={x} y={y} width={UNIT} height={UNIT} fill={myColor} opacity={0.3} rx={4} pointerEvents="none" />
++                      )}
++                      <rect
++                        x={x}
++                        y={y}
++                        width={UNIT}
++                        height={UNIT}
++                        fill="transparent"
++                        onClick={() => onBoxClick(b)}
++                        style={{ cursor: dots.phase === 'playing' && mode === 'mark' ? 'pointer' : 'default' }}
++                      />
++                    </>
++                  )}
++                  {owner === null && markerKind && renderMarker(markerKind, x + 10, y + 10, `bm-${b}`)}
++                </g>
++              );
++            })}
++
++            {/* Edges */}
++            {edges.map(({ idx, x1, y1, x2, y2, mx, my }) => {
++              const owner = dots.edgeOwners[idx];
++              if (owner !== null) {
++                return (
++                  <line
++                    key={`edge-${idx}`}
++                    x1={x1}
++                    y1={y1}
++                    x2={x2}
++                    y2={y2}
++                    stroke={colorOf(owner)}
++                    strokeWidth={9}
++                    strokeLinecap="round"
++                    pointerEvents="none"
++                  />
++                );
++              }
++              const hovered = hoverEdge === idx && canHoverPreview;
++              return (
++                <g key={`edge-${idx}`}>
++                  <line
++                    x1={x1}
++                    y1={y1}
++                    x2={x2}
++                    y2={y2}
++                    stroke={hovered ? myColor : '#111217'}
++                    strokeOpacity={hovered ? 0.85 : 0.18}
++                    strokeWidth={hovered ? 7 : 5}
++                    strokeLinecap="round"
++                    pointerEvents="none"
++                  />
++                  <line
++                    x1={x1}
++                    y1={y1}
++                    x2={x2}
++                    y2={y2}
++                    stroke="transparent"
++                    strokeWidth={HIT_WIDTH}
++                    strokeLinecap="round"
++                    style={{ cursor: dots.phase === 'playing' ? 'pointer' : 'default' }}
++                    onClick={() => onEdgeClick(idx)}
++                    onMouseEnter={() => setHoverEdge(idx)}
++                    onMouseLeave={() => setHoverEdge((cur) => (cur === idx ? null : cur))}
++                  />
++                  {markers[`e${idx}`] && renderMarker(markers[`e${idx}`], mx, my, `em-${idx}`)}
++                </g>
++              );
++            })}
++
++            {/* Dots on top */}
++            {Array.from({ length: (size + 1) * (size + 1) }, (_, i) => {
++              const row = Math.floor(i / (size + 1));
++              const col = i % (size + 1);
++              return <circle key={`dot-${i}`} cx={dotX(col)} cy={dotY(row)} r={5} fill="#111217" pointerEvents="none" />;
++            })}
++          </svg>
++        </div>
++      </div>
++
++      {/* Hint on the board when it is not your turn */}
++      {dots.phase === 'playing' && !myTurn && (
++        <p className="mt-3 text-center text-xs text-[#111217]/60">{t.dotsNotYourTurn}</p>
++      )}
++    </div>
++  );
++};
 diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/src/games/PlaneShooter/PlaneShooterGame.tsx couplay-main/src/games/PlaneShooter/PlaneShooterGame.tsx
 --- orig/couplay-main/src/games/PlaneShooter/PlaneShooterGame.tsx	2026-12-03 14:15:33.000000000 +0700
-+++ couplay-main/src/games/PlaneShooter/PlaneShooterGame.tsx	2026-12-03 15:04:01.254062908 +0700
++++ orig/couplay-main/src/games/PlaneShooter/PlaneShooterGame.tsx	2026-12-03 15:04:01.254062908 +0700
 @@ -76,6 +76,7 @@
      firePlaneShot,
      rematchPlaneShooter,
@@ -1225,7 +2300,7 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
                    <div className="text-xs font-extrabold uppercase tracking-wider text-[#EF223C]">
 diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/src/games/QuickEyes/QuickEyesGame.tsx couplay-main/src/games/QuickEyes/QuickEyesGame.tsx
 --- orig/couplay-main/src/games/QuickEyes/QuickEyesGame.tsx	2026-12-03 14:15:33.000000000 +0700
-+++ couplay-main/src/games/QuickEyes/QuickEyesGame.tsx	2026-12-03 15:04:01.252574900 +0700
++++ orig/couplay-main/src/games/QuickEyes/QuickEyesGame.tsx	2026-12-03 15:04:01.252574900 +0700
 @@ -1,5 +1,6 @@
  import { AlertCircle, ArrowLeft, Eye, EyeOff, Lock, RotateCcw, Timer, Trophy } from 'lucide-react';
 -import React, { useEffect, useRef, useState } from 'react';
@@ -1456,3 +2531,342 @@ diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/c
              <span className="inline-flex items-center gap-1 text-xs font-medium text-[#111217]/60">
                <Eye className="h-3.5 w-3.5 text-[#EF223C]" />
                <span>{t.qeHiddenRevealBtn}</span>
+diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/src/games/registry.ts couplay-main/src/games/registry.ts
+--- orig/couplay-main/src/games/registry.ts	2026-12-03 14:15:33.000000000 +0700
++++ orig/couplay-main/src/games/registry.ts	2026-12-03 15:27:38.865789975 +0700
+@@ -21,4 +21,8 @@
+     id: 'planeShooter',
+     available: true,
+   },
++  dots: {
++    id: 'dots',
++    available: true,
++  },
+ };
+diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/src/i18n/translations.ts couplay-main/src/i18n/translations.ts
+--- orig/couplay-main/src/i18n/translations.ts	2026-12-03 14:15:33.000000000 +0700
++++ orig/couplay-main/src/i18n/translations.ts	2026-12-03 15:27:55.149789990 +0700
+@@ -50,6 +50,40 @@
+     quickEyesName: 'Nhanh Mắt',
+     quickEyesShort: 'Đua tìm số theo thứ tự · Cùng lưới công bằng',
+     planeShooterName: 'Bắn Máy Bay',
++    dotsName: 'Nối Điểm',
++    dotsShort: 'Nối cạnh, ăn ô vuông',
++    dotsDesc: 'Nối các cạnh giữa hai chấm. Ăn được ô vuông thì được vẽ tiếp. Ai nhiều ô hơn sẽ thắng.',
++    dotsSizeLabel: 'Kích thước lưới',
++    dotsSizeValue: (n: number) => `${n}×${n} ô`,
++    dotsHideScoresLabel: 'Ẩn điểm đến cuối trận',
++    dotsHideScoresDesc: 'Ô đã ăn không lộ màu cho tới khi kết thúc.',
++    dotsChooseTitle: 'Xác định ai đi trước',
++    dotsChooseHint: 'Chọn 1 ô số ẩn. Số lớn hơn đi trước.',
++    dotsYouPicked: 'Bạn đã chọn',
++    dotsPickedBy: (name: string) => `${name} đã chọn`,
++    dotsWaitingPartnerPick: 'Đang chờ đối thủ chọn...',
++    dotsFirstPlayer: (name: string) => `${name} đi trước!`,
++    dotsTieRepick: 'Hòa! Chọn lại nhé.',
++    dotsTurnYou: 'Lượt của bạn: vẽ 1 cạnh',
++    dotsTurnPartner: 'Lượt của đối thủ',
++    dotsModeDraw: 'Vẽ cạnh',
++    dotsModeMark: 'Đánh dấu',
++    dotsMarkNeutral: 'Nghi ngờ',
++    dotsMarkDanger: 'Nguy hiểm',
++    dotsMarkSafe: 'An toàn',
++    dotsClearMarks: 'Xóa marker',
++    dotsCannotMarkDrawn: 'Cạnh đã vẽ không thể đánh dấu',
++    dotsNotYourTurn: 'Chưa tới lượt bạn',
++    dotsCaptureYou: (n: number) =>
++      n === 1 ? 'Bạn ăn 1 ô! Được vẽ tiếp' : `Bạn ăn ${n} ô! Được vẽ tiếp`,
++    dotsCombo: (n: number) => `COMBO x${n}!`,
++    dotsScoreLine: (me: string | number, opp: string | number) =>
++      `Bạn: ${me} ô | Đối thủ: ${opp} ô`,
++    dotsScoresHidden: 'Điểm đang ẩn',
++    dotsWinYou: 'Bạn thắng!',
++    dotsWinPartner: 'Đối thủ thắng!',
++    dotsDraw: 'Hòa!',
++    dotsGridLabel: (n: number) => `Lưới ${n}×${n} ô`,
+     planeShooterShort: 'Máy bay chữ thập 10×10 · Đoán tọa độ & bắn hạ 3 đầu',
+     comingSoonTag: 'Mới',
+ 
+@@ -217,6 +251,40 @@
+     quickEyesName: 'QuickEyes',
+     quickEyesShort: 'Number sequence race · Shared fair grid',
+     planeShooterName: 'Plane Shooter',
++    dotsName: 'Dots and Boxes',
++    dotsShort: 'Connect edges, claim boxes',
++    dotsDesc: 'Draw edges between dots. Close a box to claim it and draw again. Most boxes wins.',
++    dotsSizeLabel: 'Grid size',
++    dotsSizeValue: (n: number) => `${n}×${n} boxes`,
++    dotsHideScoresLabel: 'Hide scores until the end',
++    dotsHideScoresDesc: 'Claimed boxes stay uncoloured until the match ends.',
++    dotsChooseTitle: 'Decide who goes first',
++    dotsChooseHint: 'Pick one hidden tile. The higher number goes first.',
++    dotsYouPicked: 'You picked',
++    dotsPickedBy: (name: string) => `${name} picked`,
++    dotsWaitingPartnerPick: 'Waiting for your partner to pick...',
++    dotsFirstPlayer: (name: string) => `${name} goes first!`,
++    dotsTieRepick: 'Tie! Pick again.',
++    dotsTurnYou: 'Your turn: draw one edge',
++    dotsTurnPartner: "Partner's turn",
++    dotsModeDraw: 'Draw edge',
++    dotsModeMark: 'Mark',
++    dotsMarkNeutral: 'Unsure',
++    dotsMarkDanger: 'Danger',
++    dotsMarkSafe: 'Safe',
++    dotsClearMarks: 'Clear marks',
++    dotsCannotMarkDrawn: 'Drawn edges cannot be marked',
++    dotsNotYourTurn: 'Not your turn yet',
++    dotsCaptureYou: (n: number) =>
++      n === 1 ? 'You claimed 1 box! Draw again' : `You claimed ${n} boxes! Draw again`,
++    dotsCombo: (n: number) => `COMBO x${n}!`,
++    dotsScoreLine: (me: string | number, opp: string | number) =>
++      `You: ${me} | Opponent: ${opp}`,
++    dotsScoresHidden: 'Scores hidden',
++    dotsWinYou: 'You win!',
++    dotsWinPartner: 'Partner wins!',
++    dotsDraw: 'Draw!',
++    dotsGridLabel: (n: number) => `${n}×${n} grid`,
+     planeShooterShort: '10×10 Cross-Plane Hunt · Shoot 3 plane heads to win',
+     comingSoonTag: 'New',
+ 
+diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/src/index.css couplay-main/src/index.css
+--- orig/couplay-main/src/index.css	2026-12-03 14:15:33.000000000 +0700
++++ orig/couplay-main/src/index.css	2026-12-03 15:27:45.226500080 +0700
+@@ -47,6 +47,18 @@
+   80% { transform: translateX(5px); }
+ }
+ 
++@keyframes dots-pop {
++  0% { transform: scale(0.4); opacity: 0; }
++  70% { transform: scale(1.1); opacity: 1; }
++  100% { transform: scale(1); opacity: 1; }
++}
++
++@keyframes dots-combo {
++  0% { transform: scale(0.6) rotate(-4deg); opacity: 0; }
++  60% { transform: scale(1.15) rotate(2deg); opacity: 1; }
++  100% { transform: scale(1) rotate(0deg); opacity: 1; }
++}
++
+ @keyframes piece-pop {
+   0% { transform: scale(0.55); opacity: 0; }
+   70% { transform: scale(1.08); opacity: 1; }
+@@ -79,6 +91,14 @@
+   animation: piece-pop 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+ }
+ 
++.animate-dots-pop {
++  animation: dots-pop 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
++}
++
++.animate-dots-combo {
++  animation: dots-combo 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
++}
++
+ .animate-float-reaction {
+   animation: float-up-reaction 2.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+ }
+diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/src/pages/RoomHubPage.tsx couplay-main/src/pages/RoomHubPage.tsx
+--- orig/couplay-main/src/pages/RoomHubPage.tsx	2026-12-03 14:15:33.000000000 +0700
++++ orig/couplay-main/src/pages/RoomHubPage.tsx	2026-12-03 15:29:09.417520486 +0700
+@@ -10,6 +10,7 @@
+   Info,
+   Link2,
+   Plane,
++  Square,
+   Play,
+   Settings,
+   Target,
+@@ -21,6 +22,7 @@
+ import {
+   CARO_SIZES,
+   CARO_TURN_OPTIONS,
++  DOTS_SIZES,
+   QUICK_EYES_GRID_SIZES,
+   QUICK_EYES_TIME_OPTIONS,
+ } from '../../shared/constants';
+@@ -43,6 +45,7 @@
+     startCaro,
+     startQuickEyes,
+     startPlaneShooter,
++    startDots,
+   } = useSocket();
+ 
+   const [copiedType, setCopiedType] = useState<'code' | 'link' | null>(null);
+@@ -56,6 +59,7 @@
+   const selectedGame = room.config.selectedGame;
+   const caroCfg = room.config.caro;
+   const qeCfg = room.config.quickEyes;
++  const dotsCfg = room.config.dots;
+ 
+   const copyText = async (text: string, kind: 'code' | 'link') => {
+     try {
+@@ -80,6 +84,8 @@
+       startCaro();
+     } else if (selectedGame === 'quickEyes') {
+       startQuickEyes();
++    } else if (selectedGame === 'dots') {
++      startDots();
+     } else {
+       startPlaneShooter();
+     }
+@@ -251,7 +257,7 @@
+           <span>{t.selectGameTitle}</span>
+         </div>
+ 
+-        <div className="grid gap-3.5 sm:grid-cols-3">
++        <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+           {(
+             [
+               {
+@@ -273,6 +279,12 @@
+                 icon: Plane,
+                 comingSoon: true,
+               },
++              {
++                id: 'dots' as GameType,
++                name: t.dotsName,
++                desc: t.dotsShort,
++                icon: Square,
++              },
+             ] as Array<{
+               id: GameType;
+               name: string;
+@@ -610,6 +622,63 @@
+             </div>
+           </div>
+         )}
++
++        {/* DOTS AND BOXES SETTINGS */}
++        {selectedGame === 'dots' && (
++          <div className="mt-2 grid gap-6 sm:grid-cols-2 sm:divide-x sm:divide-[#111217]/10">
++            <div className="sm:pr-6">
++              <div className="flex items-center gap-2 text-sm font-bold text-[#111217]">
++                <Square className="h-4 w-4 text-[#EF223C]" />
++                <span>{t.dotsSizeLabel}</span>
++              </div>
++              <div className="mt-3 flex flex-wrap gap-2">
++                {DOTS_SIZES.map((sz) => (
++                  <button
++                    key={sz}
++                    type="button"
++                    disabled={!isHost}
++                    onClick={() => updateConfig({ dots: { ...dotsCfg, size: sz } })}
++                    className={`rounded-full px-4 py-2 font-mono text-xs font-bold transition-all ${
++                      dotsCfg.size === sz
++                        ? 'bg-[#111217] text-white shadow-sm'
++                        : 'border border-[#111217]/12 bg-white text-[#111217] shadow-2xs hover:border-[#111217]/35'
++                    } ${isHost ? 'cursor-pointer' : 'cursor-default'}`}
++                  >
++                    {t.dotsSizeValue(sz)}
++                  </button>
++                ))}
++              </div>
++            </div>
++            <div className="sm:pl-6">
++              <button
++                type="button"
++                disabled={!isHost}
++                onClick={() => updateConfig({ dots: { ...dotsCfg, hideScores: !dotsCfg.hideScores } })}
++                className={`flex w-full items-start gap-3 rounded-2xl border p-4 text-left transition-all ${
++                  dotsCfg.hideScores
++                    ? 'border-2 border-[#EF223C] bg-[#FFF4F5]'
++                    : 'border-[#111217]/10 bg-[#F3F8FE] hover:border-[#111217]/30'
++                } ${isHost ? 'cursor-pointer' : 'cursor-default'}`}
++              >
++                <span className="flex-1">
++                  <span className="block text-sm font-bold text-[#111217]">{t.dotsHideScoresLabel}</span>
++                  <span className="mt-1 block text-xs text-[#111217]/70">{t.dotsHideScoresDesc}</span>
++                </span>
++                <span
++                  className={`mt-0.5 inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors ${
++                    dotsCfg.hideScores ? 'bg-[#EF223C]' : 'bg-[#111217]/20'
++                  }`}
++                >
++                  <span
++                    className={`h-4 w-4 rounded-full bg-white shadow transition-transform ${
++                      dotsCfg.hideScores ? 'translate-x-4' : ''
++                    }`}
++                  />
++                </span>
++              </button>
++            </div>
++          </div>
++        )}
+ 
+         {/* PLANE SHOOTER SETTINGS */}
+         {selectedGame === 'planeShooter' && (
+diff -ruN -x node_modules -x dist -x package-lock.json -x PATCH_REVIEW.md orig/couplay-main/src/utils/soundFx.ts couplay-main/src/utils/soundFx.ts
+--- orig/couplay-main/src/utils/soundFx.ts	2026-12-03 14:15:33.000000000 +0700
++++ orig/couplay-main/src/utils/soundFx.ts	2026-12-03 15:27:38.866112603 +0700
+@@ -169,6 +169,71 @@
+     osc.stop(now + 0.09);
+   }
+ 
++  /** Light tick when an edge is drawn. */
++  public playDotsDraw(): void {
++    const ctx = this.ensureContext();
++    if (!ctx) return;
++
++    const now = ctx.currentTime;
++    const osc = ctx.createOscillator();
++    const gain = ctx.createGain();
++
++    osc.type = 'triangle';
++    osc.frequency.setValueAtTime(680, now);
++    osc.frequency.exponentialRampToValueAtTime(520, now + 0.05);
++
++    gain.gain.setValueAtTime(0.07, now);
++    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
++
++    osc.connect(gain);
++    gain.connect(ctx.destination);
++    osc.start(now);
++    osc.stop(now + 0.08);
++  }
++
++  /** Bright "ting" when one box is claimed. */
++  public playDotsCapture(): void {
++    const ctx = this.ensureContext();
++    if (!ctx) return;
++
++    const now = ctx.currentTime;
++    const osc = ctx.createOscillator();
++    const gain = ctx.createGain();
++
++    osc.type = 'sine';
++    osc.frequency.setValueAtTime(880, now);
++    osc.frequency.exponentialRampToValueAtTime(1320, now + 0.08);
++
++    gain.gain.setValueAtTime(0.12, now);
++    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
++
++    osc.connect(gain);
++    gain.connect(ctx.destination);
++    osc.start(now);
++    osc.stop(now + 0.26);
++  }
++
++  /** Long bell for a combo (two or more boxes in one turn). */
++  public playDotsCombo(): void {
++    const ctx = this.ensureContext();
++    if (!ctx) return;
++
++    const now = ctx.currentTime;
++    [1046, 1318, 1568].forEach((freq, i) => {
++      const osc = ctx.createOscillator();
++      const gain = ctx.createGain();
++      const start = now + i * 0.08;
++      osc.type = 'sine';
++      osc.frequency.setValueAtTime(freq, start);
++      gain.gain.setValueAtTime(0.1, start);
++      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.9);
++      osc.connect(gain);
++      gain.connect(ctx.destination);
++      osc.start(start);
++      osc.stop(start + 0.95);
++    });
++  }
++
+   public playPlaneSplash(): void {
+     const ctx = this.ensureContext();
+     if (!ctx) return;

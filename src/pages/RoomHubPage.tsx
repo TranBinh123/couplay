@@ -10,6 +10,7 @@ import {
   Info,
   Link2,
   Plane,
+  Square,
   Play,
   Settings,
   Target,
@@ -21,6 +22,7 @@ import { getWinLengthForSize, usesBlockedBothEndsRule } from '../../shared/caroL
 import {
   CARO_SIZES,
   CARO_TURN_OPTIONS,
+  DOTS_SIZES,
   QUICK_EYES_GRID_SIZES,
   QUICK_EYES_TIME_OPTIONS,
 } from '../../shared/constants';
@@ -43,6 +45,7 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
     startCaro,
     startQuickEyes,
     startPlaneShooter,
+    startDots,
   } = useSocket();
 
   const [copiedType, setCopiedType] = useState<'code' | 'link' | null>(null);
@@ -56,6 +59,7 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
   const selectedGame = room.config.selectedGame;
   const caroCfg = room.config.caro;
   const qeCfg = room.config.quickEyes;
+  const dotsCfg = room.config.dots;
 
   const copyText = async (text: string, kind: 'code' | 'link') => {
     try {
@@ -80,6 +84,8 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
       startCaro();
     } else if (selectedGame === 'quickEyes') {
       startQuickEyes();
+    } else if (selectedGame === 'dots') {
+      startDots();
     } else {
       startPlaneShooter();
     }
@@ -251,7 +257,7 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
           <span>{t.selectGameTitle}</span>
         </div>
 
-        <div className="grid gap-3.5 sm:grid-cols-3">
+        <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
           {(
             [
               {
@@ -272,6 +278,12 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
                 desc: t.planeShooterShort,
                 icon: Plane,
                 comingSoon: true,
+              },
+              {
+                id: 'dots' as GameType,
+                name: t.dotsName,
+                desc: t.dotsShort,
+                icon: Square,
               },
             ] as Array<{
               id: GameType;
@@ -607,6 +619,63 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
                   {t.qeHiddenModeDesc}
                 </p>
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* DOTS AND BOXES SETTINGS */}
+        {selectedGame === 'dots' && (
+          <div className="mt-2 grid gap-6 sm:grid-cols-2 sm:divide-x sm:divide-[#111217]/10">
+            <div className="sm:pr-6">
+              <div className="flex items-center gap-2 text-sm font-bold text-[#111217]">
+                <Square className="h-4 w-4 text-[#EF223C]" />
+                <span>{t.dotsSizeLabel}</span>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {DOTS_SIZES.map((sz) => (
+                  <button
+                    key={sz}
+                    type="button"
+                    disabled={!isHost}
+                    onClick={() => updateConfig({ dots: { ...dotsCfg, size: sz } })}
+                    className={`rounded-full px-4 py-2 font-mono text-xs font-bold transition-all ${
+                      dotsCfg.size === sz
+                        ? 'bg-[#111217] text-white shadow-sm'
+                        : 'border border-[#111217]/12 bg-white text-[#111217] shadow-2xs hover:border-[#111217]/35'
+                    } ${isHost ? 'cursor-pointer' : 'cursor-default'}`}
+                  >
+                    {t.dotsSizeValue(sz)}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="sm:pl-6">
+              <button
+                type="button"
+                disabled={!isHost}
+                onClick={() => updateConfig({ dots: { ...dotsCfg, hideScores: !dotsCfg.hideScores } })}
+                className={`flex w-full items-start gap-3 rounded-2xl border p-4 text-left transition-all ${
+                  dotsCfg.hideScores
+                    ? 'border-2 border-[#EF223C] bg-[#FFF4F5]'
+                    : 'border-[#111217]/10 bg-[#F3F8FE] hover:border-[#111217]/30'
+                } ${isHost ? 'cursor-pointer' : 'cursor-default'}`}
+              >
+                <span className="flex-1">
+                  <span className="block text-sm font-bold text-[#111217]">{t.dotsHideScoresLabel}</span>
+                  <span className="mt-1 block text-xs text-[#111217]/70">{t.dotsHideScoresDesc}</span>
+                </span>
+                <span
+                  className={`mt-0.5 inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors ${
+                    dotsCfg.hideScores ? 'bg-[#EF223C]' : 'bg-[#111217]/20'
+                  }`}
+                >
+                  <span
+                    className={`h-4 w-4 rounded-full bg-white shadow transition-transform ${
+                      dotsCfg.hideScores ? 'translate-x-4' : ''
+                    }`}
+                  />
+                </span>
+              </button>
             </div>
           </div>
         )}

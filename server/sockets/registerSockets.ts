@@ -8,8 +8,15 @@ import {
   getPlaneShooterSecretLayout,
   registerPlaneShooterSocket,
 } from './planeShooter.socket';
+import { clearDotsSecrets, registerDotsSocket } from './dots.socket';
 import { registerQuickEyesSocket } from './quickEyes.socket';
 import { asString, emitRoomState, leaveOtherRooms, toPublicRoom } from './socketUtils';
+
+/** Drops every server-only game secret for a room (plane layouts, dots tile values). */
+function clearGameSecrets(roomCode: string): void {
+  clearPlaneShooterSecrets(roomCode);
+  clearDotsSecrets(roomCode);
+}
 
 export function registerSockets(io: Server): void {
   io.on('connection', (socket: Socket) => {
@@ -102,7 +109,7 @@ export function registerSockets(io: Server): void {
         payload?.selectedGame && ROOM_GAMES.includes(payload.selectedGame)
           ? payload.selectedGame
           : undefined;
-      clearPlaneShooterSecrets(room.code);
+      clearGameSecrets(room.code);
       roomManager.returnToWaiting(room, selectedGame);
       emitRoomState(io, room);
     });
@@ -112,7 +119,7 @@ export function registerSockets(io: Server): void {
       if (!result) return;
       socket.leave(result.code);
       if (!result.room || result.room.status === 'waiting') {
-        clearPlaneShooterSecrets(result.code);
+        clearGameSecrets(result.code);
       }
       if (result.room) {
         io.to(result.code).emit('room:partnerLeft', {
@@ -148,16 +155,17 @@ export function registerSockets(io: Server): void {
     registerCaroSocket(io, socket);
     registerQuickEyesSocket(io, socket);
     registerPlaneShooterSocket(io, socket);
+    registerDotsSocket(io, socket);
 
     socket.on('disconnect', () => {
       const info = roomManager.markDisconnected(socket.id, (updatedRoom, removedPlayerId, roomCode) => {
         if (!updatedRoom) {
           // Last player gone and the room was deleted: drop its secrets too.
-          clearPlaneShooterSecrets(roomCode);
+          clearGameSecrets(roomCode);
           return;
         }
         if (updatedRoom.status === 'waiting') {
-          clearPlaneShooterSecrets(updatedRoom.code);
+          clearGameSecrets(updatedRoom.code);
         }
         io.to(updatedRoom.code).emit('room:partnerTimeoutLeft', {
           playerId: removedPlayerId,

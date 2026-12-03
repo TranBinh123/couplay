@@ -1,5 +1,5 @@
 import type { Server, Socket } from 'socket.io';
-import { HIDDEN_VALUE } from '../../shared/constants';
+import { DOTS_HIDDEN_OWNER, HIDDEN_VALUE } from '../../shared/constants';
 import type { QuickEyesPlayerProgress, QuickEyesState, Room } from '../../shared/types';
 
 /** Hidden Numbers mode keeps every value secret until the match finishes. */
@@ -18,6 +18,26 @@ export function isQuickEyesHidden(qe: QuickEyesState): boolean {
 export function toPublicRoom(room: Room): Room {
   const players = room.players.map((p) => ({ ...p, socketId: '' }));
   const game = room.game;
+
+  if (game?.type === 'dots') {
+    const ds = game.data;
+    // With hidden scores, nobody learns who owns which box until the match ends.
+    if (!room.config.dots.hideScores || ds.phase === 'finished') {
+      return { ...room, players, game };
+    }
+    return {
+      ...room,
+      players,
+      game: {
+        type: 'dots',
+        data: {
+          ...ds,
+          boxOwners: ds.boxOwners.map((owner) => (owner === null ? null : DOTS_HIDDEN_OWNER)),
+          lastMove: ds.lastMove ? { ...ds.lastMove, playerId: null } : null,
+        },
+      },
+    };
+  }
 
   if (!game || game.type !== 'quickEyes') {
     return { ...room, players, game };

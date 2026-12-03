@@ -47,6 +47,18 @@
   80% { transform: translateX(5px); }
 }
 
+@keyframes dots-pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  70% { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes dots-combo {
+  0% { transform: scale(0.6) rotate(-4deg); opacity: 0; }
+  60% { transform: scale(1.15) rotate(2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
 @keyframes piece-pop {
   0% { transform: scale(0.55); opacity: 0; }
   70% { transform: scale(1.08); opacity: 1; }
@@ -77,6 +89,14 @@
 
 .animate-piece-pop {
   animation: piece-pop 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-dots-pop {
+  animation: dots-pop 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-dots-combo {
+  animation: dots-combo 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-float-reaction {

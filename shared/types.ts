@@ -1,6 +1,6 @@
 export type Language = 'vi' | 'en';
 
-export type GameType = 'caro' | 'quickEyes' | 'planeShooter';
+export type GameType = 'caro' | 'quickEyes' | 'planeShooter' | 'dots';
 
 export type RoomStatus = 'waiting' | 'playing' | 'finished';
 
@@ -164,10 +164,55 @@ export interface PlaneShooterState {
   revealedLayoutsByPlayerId: Record<string, PlanePlacement[]> | null;
 }
 
+// ==========================================
+// Game 4: Dots and Boxes (Nối Điểm)
+// ==========================================
+/** Number of boxes per side. The grid has (size+1) x (size+1) dots. */
+export type DotsSize = 3 | 4 | 5 | 6;
+
+export interface DotsConfig {
+  size: DotsSize;
+  /** When true, box owners and scores stay hidden until the match ends. */
+  hideScores: boolean;
+}
+
+export type DotsPick = 0 | 1;
+
+export interface DotsLastMove {
+  edge: number;
+  /** Boxes completed by this edge (empty when the turn passed). */
+  boxes: number[];
+  /** Null while scores are hidden; the mover is then told privately. */
+  playerId: string | null;
+  captured: number;
+  timestamp: number;
+}
+
+export interface DotsState {
+  size: DotsSize;
+  /** 'choose': players pick a hidden tile. 'reveal': both tiles are shown for a moment. */
+  phase: 'choose' | 'reveal' | 'playing' | 'finished';
+  picksByPlayerId: Record<string, DotsPick>;
+  /** Null until both players have picked; values are never sent before that. */
+  tileValues: [number | null, number | null];
+  /** Who goes first after the reveal. Null on a tie (picks restart). */
+  firstPlayerId: string | null;
+  /** Edge index -> player who drew it, or null. */
+  edgeOwners: (string | null)[];
+  /** Box index -> player who claimed it, or null. */
+  boxOwners: (string | null)[];
+  currentTurnPlayerId: string | null;
+  /** Boxes claimed so far in the current turn (drives the COMBO badge). */
+  turnCaptures: number;
+  lastMove: DotsLastMove | null;
+  winner: string | 'draw' | null;
+}
+
 export type ActiveGameState =
   | { type: 'caro'; data: CaroState }
   | { type: 'quickEyes'; data: QuickEyesState }
-  | { type: 'planeShooter'; data: PlaneShooterState };
+  | { type: 'planeShooter'; data: PlaneShooterState }
+  | { type: 'dots'; data: DotsState };
 
 // ==========================================
 // Room & Reactions
@@ -176,6 +221,7 @@ export interface RoomConfig {
   selectedGame: GameType;
   caro: CaroConfig;
   quickEyes: QuickEyesConfig;
+  dots: DotsConfig;
 }
 
 export interface Room {

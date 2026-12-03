@@ -64,6 +64,19 @@ Khóa phạt nay nằm trong `progress.lockedUntil`, dọn cùng phòng. Đã b�
 - Hết giờ: lượt chuyển sang đối thủ, không có phát bắn nào được ghi. Đồng hồ chỉ chạy khi `phase === 'playing'`.
 - Kết thúc ván hoặc rematch: hủy đồng hồ.
 
+## Thêm mới: Nối Điểm (Dots and Boxes)
+
+- Lưới chọn theo số ô vuông: 3×3, 4×4, 5×5, 6×6 (tổng cạnh = 2·N·(N+1)).
+- Xác định đi trước: 2 ô số ẩn (1–10), mỗi người chọn 1 ô khác nhau. Server giữ giá trị, chỉ lật khi cả hai đã chọn. Số lớn hơn đi trước; hòa thì chọn lại.
+- Luật: vẽ 1 cạnh chưa có. Cạnh làm kín ô thì người vẽ ăn ô và được vẽ tiếp. Không kín ô thì chuyển lượt. Không giới hạn thời gian. Hết cạnh thì ai nhiều ô hơn thắng, bằng nhau là hòa.
+- Server kiểm tra lượt, chỉ số cạnh, cạnh đã vẽ. Client chỉ gửi `dots:drawEdge {edge}`.
+- Đánh dấu (marker) chỉ lưu trên client của người đánh dấu: `...` (nghi ngờ), đỏ (nguy hiểm), xanh (an toàn). Không gửi lên server. Cạnh đã vẽ không đánh dấu được. Có nút xóa marker.
+- Hiệu ứng: âm thanh riêng cho cạnh, ô ăn, combo; ô pop khi ăn; COMBO xN khi ăn từ 2 ô trở lên trong một lượt; thông báo "Bạn ăn N ô! Được vẽ tiếp" (gửi riêng cho người ăn); xem trước ô sẽ kín khi rê chuột.
+- Tùy chọn "Ẩn điểm đến cuối trận": server che chủ sở hữu ô trong `room:state` đến khi kết thúc. Thông báo ăn ô gửi riêng, nên không lộ người ăn.
+- Chơi lại: host bấm, bàn mới và lật số lại.
+
+Files mới: `shared/dotsLogic.ts`, `server/sockets/dots.socket.ts`, `src/games/Dots/DotsGame.tsx`.
+
 ## Chưa sửa (ghi nhận)
 
 - **Caro "Đổi kích thước"** đổi cấu hình phòng vĩnh viễn (không chỉ ván đó). Đây là hành vi hiện tại, chưa đổi.
@@ -82,6 +95,7 @@ Khóa phạt nay nằm trong `progress.lockedUntil`, dọn cùng phòng. Đã b�
   - Ẩn số: không lộ `cells`/`seed`/`nextTarget`, reveal riêng tư, tap theo chỉ số.
   - Rò rỉ phòng, rematch Bắn Máy Bay giữa trận, cấu hình không hợp lệ, kẹp `targetCount`.
   - Bắn Máy Bay: đồng hồ 30s khởi tạo đúng, không đi tiếp lượt khi còn trong 30s, lượt tự chuyển sau 30s (`ps-timer.cjs`).
+  - Nối Điểm: lật số và quyền đi trước, lượt giữ khi ăn ô, sai lượt/cạnh trùng/index sai bị bỏ qua, tổng ô = N², điểm đúng, chơi lại chỉ host, ẩn điểm che chủ sở hữu đến cuối, config không hợp lệ bị từ chối.
   - Nhanh Mắt: người về đích trước kết thúc ván ngay, người thắng được cộng một điểm (`qe-visible`).
   - Crash: `caro:move`, `quickEyes:tap`, `room:join`, `room:create` đều không còn làm chết server.
   - Caro bình thường (đi cờ, ô đã đánh bị bỏ qua, rematch giữa trận bị bỏ qua), tọa độ máy bay dạng chuỗi bị từ chối.
@@ -89,8 +103,8 @@ Khóa phạt nay nằm trong `progress.lockedUntil`, dọn cùng phòng. Đã b�
 
 ## File thay đổi
 
-- `package.json`, `bun.lock`, `.npmrc` (mới), `PATCH_REVIEW.md` (mới)
-- `shared/constants.ts`, `shared/types.ts`, `shared/planeShooterLogic.ts`
-- `server/rooms/roomManager.ts`
-- `server/sockets/socketUtils.ts`, `registerSockets.ts`, `caro.socket.ts`, `quickEyes.socket.ts`, `planeShooter.socket.ts`
-- `src/App.tsx`, `src/context/SocketContext.tsx`, `src/games/QuickEyes/QuickEyesGame.tsx`, `src/games/PlaneShooter/PlaneShooterGame.tsx`
+- Cấu hình và công cụ: `package.json`, `bun.lock`, `.npmrc` (mới), `PATCH_REVIEW.md` (mới)
+- Dùng chung: `shared/constants.ts`, `shared/types.ts`, `shared/planeShooterLogic.ts`, `shared/dotsLogic.ts` (mới)
+- Server: `server/rooms/roomManager.ts`, `server/sockets/socketUtils.ts`, `registerSockets.ts`, `caro.socket.ts`, `quickEyes.socket.ts`, `planeShooter.socket.ts`, `dots.socket.ts` (mới)
+- Client: `src/App.tsx`, `src/context/SocketContext.tsx`, `src/games/registry.ts`, `src/pages/RoomHubPage.tsx`, `src/utils/soundFx.ts`, `src/index.css`, `src/i18n/translations.ts`
+- Trò chơi: `src/games/QuickEyes/QuickEyesGame.tsx`, `src/games/PlaneShooter/PlaneShooterGame.tsx`, `src/games/Dots/DotsGame.tsx` (mới)

@@ -21,4 +21,8 @@ export const GAME_REGISTRY: Record<GameType, GameModuleMeta> = {
     id: 'planeShooter',
     available: true,
   },
+  dots: {
+    id: 'dots',
+    available: true,
+  },
 };

@@ -1,6 +1,13 @@
 import { DEFAULT_ROOM_CONFIG, RECONNECT_GRACE_MS } from '../../shared/constants';
-import type { CaroConfig, GameType, Player, QuickEyesConfig, Room, RoomConfig } from '../../shared/types';
-import { CARO_SIZES, CARO_TURN_OPTIONS, QUICK_EYES_GRID_SIZES, QUICK_EYES_TIME_OPTIONS } from '../../shared/constants';
+import type { CaroConfig, DotsConfig, GameType, Player, QuickEyesConfig, Room, RoomConfig } from '../../shared/types';
+import {
+  CARO_SIZES,
+  CARO_TURN_OPTIONS,
+  DOTS_SIZES,
+  QUICK_EYES_GRID_SIZES,
+  QUICK_EYES_TIME_OPTIONS,
+  ROOM_GAMES,
+} from '../../shared/constants';
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -126,6 +133,12 @@ class RoomManager {
       (value.turnSeconds === undefined || CARO_TURN_OPTIONS.includes(value.turnSeconds as CaroConfig['turnSeconds']));
   }
 
+  public isValidDotsConfig(value: unknown): value is Partial<DotsConfig> {
+    if (!this.hasOnlyKeys(value, ['size', 'hideScores'])) return false;
+    return (value.size === undefined || DOTS_SIZES.includes(value.size as DotsConfig['size'])) &&
+      (value.hideScores === undefined || typeof value.hideScores === 'boolean');
+  }
+
   public isValidQuickEyesConfig(value: unknown, currentGridSize = 5): value is Partial<QuickEyesConfig> {
     if (!this.hasOnlyKeys(value, ['gridSize', 'targetCount', 'timeLimitSec', 'penaltyMode', 'order', 'hiddenMode'])) return false;
     const gridSize = value.gridSize ?? currentGridSize;
@@ -139,12 +152,14 @@ class RoomManager {
   }
 
   public updateRoomConfig(room: Room, input: unknown): Room | null {
-    if (!this.hasOnlyKeys(input, ['selectedGame', 'caro', 'quickEyes'])) return null;
+    if (!this.hasOnlyKeys(input, ['selectedGame', 'caro', 'quickEyes', 'dots'])) return null;
     const partial = input as Partial<RoomConfig>;
-    if (partial.selectedGame !== undefined && !['caro', 'quickEyes', 'planeShooter'].includes(partial.selectedGame)) return null;
+    if (partial.selectedGame !== undefined && !ROOM_GAMES.includes(partial.selectedGame)) return null;
     if (partial.caro !== undefined && !this.isValidCaroConfig(partial.caro)) return null;
     if (partial.quickEyes !== undefined && !this.isValidQuickEyesConfig(partial.quickEyes, room.config.quickEyes.gridSize)) return null;
+    if (partial.dots !== undefined && !this.isValidDotsConfig(partial.dots)) return null;
     if (partial.selectedGame !== undefined) room.config.selectedGame = partial.selectedGame;
+    if (partial.dots) room.config.dots = { ...room.config.dots, ...partial.dots };
     if (partial.caro) room.config.caro = { ...room.config.caro, ...partial.caro };
     if (partial.quickEyes) {
       const merged = { ...room.config.quickEyes, ...partial.quickEyes };

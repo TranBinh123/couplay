@@ -1,6 +1,8 @@
 import type {
   CaroConfig,
   CaroSize,
+  DotsConfig,
+  DotsSize,
   GameType,
   QuickEyesConfig,
   QuickEyesGridSize,
@@ -52,11 +54,27 @@ export const DEFAULT_QUICK_EYES_CONFIG: QuickEyesConfig = {
   hiddenMode: false,
 };
 
+export const DOTS_SIZES: DotsSize[] = [3, 4, 5, 6];
+
+export const DEFAULT_DOTS_CONFIG: DotsConfig = {
+  size: 4,
+  hideScores: false,
+};
+
 export const DEFAULT_ROOM_CONFIG: RoomConfig = {
   selectedGame: 'caro',
   caro: DEFAULT_CARO_CONFIG,
   quickEyes: DEFAULT_QUICK_EYES_CONFIG,
+  dots: DEFAULT_DOTS_CONFIG,
 };
+
+/** Dots and Boxes: tile values range from DOTS_TILE_MIN to DOTS_TILE_MAX. */
+export const DOTS_TILE_MIN = 1;
+export const DOTS_TILE_MAX = 10;
+/** How long both tiles stay face-up before the first player is applied. */
+export const DOTS_REVEAL_MS = 2500;
+/** Placeholder owner sent to clients for every claimed box while scores are hidden. */
+export const DOTS_HIDDEN_OWNER = '__hidden__';
 
 /** Placeholder sent to clients in place of values they must not know (hidden mode). */
 export const HIDDEN_VALUE = -1;
@@ -67,4 +85,4 @@ export const QUICK_EYES_REVEAL_MS = 1000;
 /** Countdown before a Quick Eyes match starts (3-2-1-GO). */
 export const QUICK_EYES_COUNTDOWN_MS = 3200;
 /** Games a room may select. */
-export const ROOM_GAMES: GameType[] = ['caro', 'quickEyes', 'planeShooter'];
+export const ROOM_GAMES: GameType[] = ['caro', 'quickEyes', 'planeShooter', 'dots'];
