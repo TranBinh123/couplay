@@ -108,7 +108,7 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ trophyUrl }) => {
               if (errorMsg) setErrorMsg(null);
             }}
             placeholder={t.nicknamePlaceholder}
-            className="mt-2 w-full rounded-2xl border border-[#111217]/15 bg-[#F3F8FE] px-4 py-3 text-base font-semibold sm:text-sm text-[#111217] placeholder:text-[#111217]/40 focus:border-[#EF223C] focus:bg-white focus:outline-hidden"
+            className="mt-2 w-full rounded-2xl border border-[#111217]/15 bg-[#F3F8FE] px-4 py-3 text-base font-semibold sm:text-sm text-[#111217] placeholder:text-[#111217]/40 focus:border-[#EF223C] focus:bg-white focus:outline-hidden focus-visible:ring-4 focus-visible:ring-[#EF223C]/25"
           />
         </div>
 
@@ -166,7 +166,7 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ trophyUrl }) => {
                   if (errorMsg) setErrorMsg(null);
                 }}
                 placeholder={t.roomCodePlaceholder}
-                className="mt-3 w-full rounded-2xl border border-[#111217]/15 bg-white px-4 py-3 font-mono text-base font-bold uppercase tracking-widest text-[#111217] placeholder:font-sans placeholder:text-xs placeholder:font-normal placeholder:tracking-normal placeholder:text-[#111217]/40 focus:border-[#0B66FF] focus:outline-hidden"
+                className="mt-3 w-full rounded-2xl border border-[#111217]/15 bg-white px-4 py-3 font-mono text-base font-bold uppercase tracking-widest text-[#111217] placeholder:font-sans placeholder:text-xs placeholder:font-normal placeholder:tracking-normal placeholder:text-[#111217]/40 focus:border-[#0B66FF] focus:outline-hidden focus-visible:ring-4 focus-visible:ring-[#0B66FF]/25"
               />
             </div>
 
