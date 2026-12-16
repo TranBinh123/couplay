@@ -364,12 +364,9 @@ export const QuickEyesGame: React.FC<QuickEyesGameProps> = ({ room, quickEyes })
               const completed = completedSet.has(idx);
               const isFlashingWrong = wrongIndexFlash === idx;
 
-              const fontClass =
-                gridSize <= 4
-                  ? 'text-2xl sm:text-3xl'
-                  : gridSize === 5
-                  ? 'text-xl sm:text-2xl'
-                  : 'text-base sm:text-xl';
+              // Font size follows the same per-cell factor as the tile width.
+              const basePx = gridSize <= 4 ? 36 : gridSize === 5 ? 28 : 20;
+              const scale = cellScale(idx);
 
               return (
                 <button
@@ -384,14 +381,17 @@ export const QuickEyesGame: React.FC<QuickEyesGameProps> = ({ room, quickEyes })
                   className="flex items-center justify-center select-none cursor-pointer disabled:cursor-default"
                 >
                   <span
-                    className={`flex aspect-square items-center justify-center rounded-xl border font-mono font-bold tabular-nums transition-transform duration-100 ${fontClass} ${
+                    className={`flex aspect-square items-center justify-center rounded-xl border font-mono font-bold tabular-nums transition-transform duration-100 ${
                       isFlashingWrong
                         ? 'border-[#EF223C] bg-[#EF223C] text-white'
                         : completed
                         ? 'border-[#111217]/8 bg-[#DFE5EB]/70 text-[#111217]/28 scale-95'
                         : 'border-[#111217]/15 bg-white text-[#111217] shadow-2xs hover:border-[#EF223C] hover:bg-[#DFE5EB]/30 active:scale-95'
                     }`}
-                    style={{ width: `${Math.round(cellScale(idx) * 100)}%` }}
+                    style={{
+                      width: `${Math.round(scale * 100)}%`,
+                      fontSize: `${Math.round(basePx * scale)}px`,
+                    }}
                   >
                     {value}
                   </span>
