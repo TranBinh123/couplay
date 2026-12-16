@@ -493,8 +493,8 @@ export const DotsGame: React.FC<DotsGameProps> = ({ room, dots }) => {
                     y1={y1}
                     x2={x2}
                     y2={y2}
-                    stroke={colorOf(owner)}
-                    strokeWidth={9}
+                    stroke="#111217"
+                    strokeWidth={4}
                     strokeLinecap="round"
                     pointerEvents="none"
                   />

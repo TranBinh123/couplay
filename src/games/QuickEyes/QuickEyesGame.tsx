@@ -1,6 +1,5 @@
-import { AlertCircle, ArrowLeft, Eye, EyeOff, Lock, RotateCcw, Timer, Trophy } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Lock, RotateCcw, Timer, Trophy } from 'lucide-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { HIDDEN_VALUE } from '../../../shared/constants';
 import type { QuickEyesState, Room } from '../../../shared/types';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSocket } from '../../context/SocketContext';
@@ -17,7 +16,6 @@ export const QuickEyesGame: React.FC<QuickEyesGameProps> = ({ room, quickEyes })
     playerId,
     clockOffsetMs,
     lastMistake,
-    lastReveal,
     tapQuickEyes,
     rematchQuickEyes,
     backToHub,
@@ -29,14 +27,11 @@ export const QuickEyesGame: React.FC<QuickEyesGameProps> = ({ room, quickEyes })
   const [isShaking, setIsShaking] = useState<boolean>(false);
   const [wrongIndexFlash, setWrongIndexFlash] = useState<number | null>(null);
   const [isLockedOut, setIsLockedOut] = useState<boolean>(false);
-  /** Hidden mode only: the one cell currently shown to this player. */
-  const [reveal, setReveal] = useState<{ index: number; value: number } | null>(null);
 
   const lastCountdownBeepRef = useRef<number | null>(null);
   const prevMistakeTsRef = useRef<number>(0);
   const prevCompletedRef = useRef<number>(0);
   const prevWinnerRef = useRef<string | null>(quickEyes.winner);
-  const prevRevealSeqRef = useRef<number>(0);
 
   const me = room.players.find((p) => p.id === playerId);
   const isHost = me?.role === 'host';
@@ -47,9 +42,8 @@ export const QuickEyesGame: React.FC<QuickEyesGameProps> = ({ room, quickEyes })
 
   const targetCount = quickEyes.config.targetCount;
   const gridSize = quickEyes.config.gridSize;
-  const hidden = quickEyes.config.hiddenMode && quickEyes.phase !== 'finished';
 
-  // Indexes this player has tapped correctly. Works in hidden mode, where values are not sent.
+  // Indexes this player has tapped correctly.
   const completedSet = useMemo(
     () => new Set(myProgress?.completedIndexes ?? []),
     [myProgress?.completedIndexes]
@@ -90,11 +84,10 @@ export const QuickEyesGame: React.FC<QuickEyesGameProps> = ({ room, quickEyes })
     return () => clearInterval(id);
   }, [quickEyes.phase, quickEyes.goAt, quickEyes.endAt, clockOffsetMs]);
 
-  // Reset per-match refs when a new match starts. goAt changes every match; seed is 0 in hidden mode.
+  // Reset per-match refs when a new match starts (goAt changes every match).
   useEffect(() => {
     lastCountdownBeepRef.current = null;
     prevCompletedRef.current = 0;
-    setReveal(null);
   }, [quickEyes.goAt]);
 
   // Ascending musical note on correct tap
@@ -113,15 +106,6 @@ export const QuickEyesGame: React.FC<QuickEyesGameProps> = ({ room, quickEyes })
     }
     prevWinnerRef.current = quickEyes.winner;
   }, [quickEyes.winner]);
-
-  // Hidden mode: the server privately reveals the next target for ~1 second.
-  useEffect(() => {
-    if (!lastReveal || lastReveal.seq <= prevRevealSeqRef.current) return;
-    prevRevealSeqRef.current = lastReveal.seq;
-    setReveal({ index: lastReveal.index, value: lastReveal.value });
-    const id = setTimeout(() => setReveal(null), lastReveal.durationMs);
-    return () => clearTimeout(id);
-  }, [lastReveal]);
 
   // Handle wrong-tap flash & penalty lockout (duration comes from the server)
   useEffect(() => {
@@ -157,29 +141,26 @@ export const QuickEyesGame: React.FC<QuickEyesGameProps> = ({ room, quickEyes })
 
   const canTapGrid = quickEyes.phase === 'playing' && !isLockedOut;
 
-  // "Cần tìm" label. In hidden mode the target is shown only during a reveal.
+  // "Cần tìm" label: the number this player must tap next.
   const myNext = myProgress?.nextTarget;
-  const findLabel =
-    myNext === null || myNext === undefined
-      ? '✓'
-      : myNext === HIDDEN_VALUE
-      ? reveal
-        ? String(reveal.value)
-        : '?'
-      : String(myNext);
+  const findLabel = myNext === null || myNext === undefined ? '✓' : String(myNext);
 
   const partnerNext = partnerProgress?.nextTarget;
   const partnerFindSuffix =
-    partnerNext !== null && partnerNext !== undefined && partnerNext !== HIDDEN_VALUE
-      ? ` · ${t.qeFindLabel} ${partnerNext}`
-      : '';
+    partnerNext !== null && partnerNext !== undefined ? ` · ${t.qeFindLabel} ${partnerNext}` : '';
 
-  const cellContent = (index: number, value: number): string => {
-    if (value !== HIDDEN_VALUE) return String(value);
-    if (completedSet.has(index)) return '✓';
-    if (reveal && reveal.index === index) return String(reveal.value);
-    return '?';
+  // Per-cell size factor derived from the shared seed, so both players see the same board.
+  const cellScale = (index: number): number => {
+    const h = Math.imul((quickEyes.seed ^ Math.imul(index + 1, 0x9e3779b1)) >>> 0, 0x85ebca6b) >>> 0;
+    return [0.7, 0.85, 1][(h >>> 13) % 3];
   };
+
+  const orderLabel =
+    quickEyes.config.order === 'asc'
+      ? '1→N'
+      : quickEyes.config.order === 'desc'
+      ? 'N→1'
+      : t.qeOrderRandom;
 
   const matchInfo = (
     <>
@@ -188,17 +169,8 @@ export const QuickEyesGame: React.FC<QuickEyesGameProps> = ({ room, quickEyes })
       </span>
       <span aria-hidden="true">·</span>
       <span>
-        {targetCount} {quickEyes.config.order === 'asc' ? '1→N' : 'N→1'}
+        {targetCount} {orderLabel}
       </span>
-      {quickEyes.config.hiddenMode && (
-        <>
-          <span aria-hidden="true">·</span>
-          <span className="inline-flex items-center gap-1 font-semibold text-[#EF223C]">
-            <EyeOff className="h-3.5 w-3.5" />
-            {t.qeHiddenMode}
-          </span>
-        </>
-      )}
     </>
   );
 
@@ -409,15 +381,20 @@ export const QuickEyesGame: React.FC<QuickEyesGameProps> = ({ room, quickEyes })
                       tapQuickEyes(idx);
                     }
                   }}
-                  className={`flex items-center justify-center rounded-xl border font-mono font-bold tabular-nums transition-transform duration-100 select-none ${fontClass} ${
-                    isFlashingWrong
-                      ? 'border-[#EF223C] bg-[#EF223C] text-white'
-                      : completed
-                      ? 'border-[#111217]/8 bg-[#DFE5EB]/70 text-[#111217]/28 scale-95 cursor-default'
-                      : 'border-[#111217]/15 bg-white text-[#111217] shadow-2xs hover:border-[#EF223C] hover:bg-[#DFE5EB]/30 active:scale-95 cursor-pointer'
-                  }`}
+                  className="flex items-center justify-center select-none cursor-pointer disabled:cursor-default"
                 >
-                  {cellContent(idx, value)}
+                  <span
+                    className={`flex aspect-square items-center justify-center rounded-xl border font-mono font-bold tabular-nums transition-transform duration-100 ${fontClass} ${
+                      isFlashingWrong
+                        ? 'border-[#EF223C] bg-[#EF223C] text-white'
+                        : completed
+                        ? 'border-[#111217]/8 bg-[#DFE5EB]/70 text-[#111217]/28 scale-95'
+                        : 'border-[#111217]/15 bg-white text-[#111217] shadow-2xs hover:border-[#EF223C] hover:bg-[#DFE5EB]/30 active:scale-95'
+                    }`}
+                    style={{ width: `${Math.round(cellScale(idx) * 100)}%` }}
+                  >
+                    {value}
+                  </span>
                 </button>
               );
             })}
@@ -432,12 +409,6 @@ export const QuickEyesGame: React.FC<QuickEyesGameProps> = ({ room, quickEyes })
           <span className="font-mono text-2xl font-extrabold tabular-nums text-[#EF223C]">
             {findLabel}
           </span>
-          {hidden && reveal && (
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-[#111217]/60">
-              <Eye className="h-3.5 w-3.5 text-[#EF223C]" />
-              <span>{t.qeHiddenRevealBtn}</span>
-            </span>
-          )}
         </div>
       </div>
     </div>

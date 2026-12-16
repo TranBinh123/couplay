@@ -31,19 +31,10 @@ export type ConnectionStatus = 'connected' | 'reconnecting' | 'disconnected';
 
 interface MistakeNotification {
   index: number;
-  /** null in hidden mode: the server does not reveal wrong-cell values there. */
   value: number | null;
   penaltyMode: QuickEyesConfig['penaltyMode'];
   lockDurationMs: number;
   timestamp: number;
-}
-
-interface RevealNotification {
-  index: number;
-  value: number;
-  durationMs: number;
-  /** Increments on every reveal so identical consecutive reveals still trigger effects. */
-  seq: number;
 }
 
 interface DotsCaptureNotice {
@@ -67,7 +58,6 @@ interface SocketContextValue {
   systemNotice: { type: 'partnerLeft' | 'partnerTimeout'; playerName?: string } | null;
   clearSystemNotice: () => void;
   lastMistake: MistakeNotification | null;
-  lastReveal: RevealNotification | null;
   lastDotsCapture: DotsCaptureNotice | null;
   createRoom: (name: string) => Promise<{ ok: boolean; error?: string }>;
   joinRoom: (code: string, name: string) => Promise<{ ok: boolean; error?: string }>;
@@ -110,7 +100,6 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     playerName?: string;
   } | null>(null);
   const [lastMistake, setLastMistake] = useState<MistakeNotification | null>(null);
-  const [lastReveal, setLastReveal] = useState<RevealNotification | null>(null);
   const [lastDotsCapture, setLastDotsCapture] = useState<DotsCaptureNotice | null>(null);
   const [myPlaneLayout, setMyPlaneLayout] = useState<PlanePlacement[]>([]);
 
@@ -211,13 +200,6 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       }) => {
         soundFx.playErrorBuzz();
         setLastMistake({ ...payload, timestamp: Date.now() });
-      }
-    );
-
-    socket.on(
-      'quickEyes:reveal',
-      (payload: { index: number; value: number; durationMs: number }) => {
-        setLastReveal((prev) => ({ ...payload, seq: (prev?.seq ?? 0) + 1 }));
       }
     );
 
@@ -403,7 +385,6 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         systemNotice,
         clearSystemNotice,
         lastMistake,
-        lastReveal,
         lastDotsCapture,
         createRoom,
         joinRoom,

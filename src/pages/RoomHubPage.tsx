@@ -563,6 +563,7 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
                   [
                     { id: 'asc', label: t.qeOrderAsc },
                     { id: 'desc', label: t.qeOrderDesc },
+                    { id: 'random', label: t.qeOrderRandom },
                   ] as Array<{ id: QuickEyesConfig['order']; label: string }>
                 ).map((ord) => (
                   <button
@@ -586,32 +587,6 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
               </div>
             </div>
 
-            <div>
-              <div className="text-xs font-bold text-[#111217]/75">
-                {t.qeHiddenMode}
-              </div>
-              <div className="mt-2 flex items-start gap-3">
-                <button
-                  type="button"
-                  disabled={!isHost}
-                  onClick={() =>
-                    updateConfig({
-                      quickEyes: { ...qeCfg, hiddenMode: !qeCfg.hiddenMode },
-                    })
-                  }
-                  className={`rounded-full px-4 py-2 text-xs font-bold transition-all shrink-0 ${
-                    qeCfg.hiddenMode
-                      ? 'bg-[#EF223C] text-white shadow-sm'
-                      : 'border border-[#111217]/12 bg-white text-[#111217] shadow-2xs hover:border-[#111217]/35'
-                  } ${isHost ? 'cursor-pointer' : 'cursor-default'}`}
-                >
-                  {qeCfg.hiddenMode ? 'ON' : 'OFF'}
-                </button>
-                <p className="text-xs leading-relaxed text-[#111217]/65">
-                  {t.qeHiddenModeDesc}
-                </p>
-              </div>
-            </div>
           </div>
         )}
 

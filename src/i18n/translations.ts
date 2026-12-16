@@ -145,8 +145,7 @@ export const translations = {
     qeOrder: 'Thứ tự chọn',
     qeOrderAsc: 'Tăng dần (1 → N)',
     qeOrderDesc: 'Giảm dần (N → 1)',
-    qeHiddenMode: 'Chế độ Ẩn số (Khó)',
-    qeHiddenModeDesc: 'Chỉ hé lộ số trong 1 giây rồi ẩn đi để thử thách trí nhớ.',
+    qeOrderRandom: 'Ngẫu nhiên',
     qeCountdownReady: 'Chuẩn bị...',
     qeGo: 'BẮT ĐẦU!',
     qeFindLabel: 'Cần tìm:',
@@ -161,7 +160,6 @@ export const translations = {
     qeTimeoutWinYou: 'Hết giờ! Bạn dẫn trước về tiến độ.',
     qeTimeoutWinPartner: 'Hết giờ! Đối thủ có tiến độ cao hơn.',
     qeDraw: 'Hòa nhau tuyệt đối!',
-    qeHiddenRevealBtn: 'Đang hé lộ (1s)...',
 
     // Plane Shooter
     planeTitle: 'Bắn Máy Bay — Biến Thể Chữ Thập',
@@ -346,8 +344,7 @@ export const translations = {
     qeOrder: 'Sequence order',
     qeOrderAsc: 'Ascending (1 → N)',
     qeOrderDesc: 'Descending (N → 1)',
-    qeHiddenMode: 'Hidden Numbers Mode (Pro)',
-    qeHiddenModeDesc: 'Reveals numbers briefly for 1 second then masks them for a memory sprint.',
+    qeOrderRandom: 'Random',
     qeCountdownReady: 'Get ready...',
     qeGo: 'GO!',
     qeFindLabel: 'Find:',
@@ -362,7 +359,6 @@ export const translations = {
     qeTimeoutWinYou: 'Time up! You led in progress.',
     qeTimeoutWinPartner: 'Time up! Your partner led in progress.',
     qeDraw: 'Exact tie!',
-    qeHiddenRevealBtn: 'Revealing (1s)...',
 
     // Plane Shooter
     planeTitle: 'Plane Shooter — Cross-Plane Hunt',
