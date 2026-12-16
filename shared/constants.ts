@@ -51,7 +51,6 @@ export const DEFAULT_QUICK_EYES_CONFIG: QuickEyesConfig = {
   timeLimitSec: 60,
   penaltyMode: 'plus1s',
   order: 'asc',
-  hiddenMode: false,
 };
 
 export const DOTS_SIZES: DotsSize[] = [3, 4, 5, 6];
@@ -76,12 +75,8 @@ export const DOTS_REVEAL_MS = 2500;
 /** Placeholder owner sent to clients for every claimed box while scores are hidden. */
 export const DOTS_HIDDEN_OWNER = '__hidden__';
 
-/** Placeholder sent to clients in place of values they must not know (hidden mode). */
-export const HIDDEN_VALUE = -1;
 /** Penalty lockout after a wrong tap in 'plus1s' mode. Server sends this to the client. */
 export const QUICK_EYES_PLUS_ONE_LOCK_MS = 1000;
-/** How long the next target is shown in Hidden Numbers mode. */
-export const QUICK_EYES_REVEAL_MS = 1000;
 /** Countdown before a Quick Eyes match starts (3-2-1-GO). */
 export const QUICK_EYES_COUNTDOWN_MS = 3200;
 /** Games a room may select. */

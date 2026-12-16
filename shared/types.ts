@@ -67,7 +67,7 @@ export interface CaroState {
 export type QuickEyesGridSize = 3 | 4 | 5 | 6;
 export type QuickEyesTimeLimit = 0 | 30 | 60 | 90; // 0 = unlimited
 export type QuickEyesPenaltyMode = 'none' | 'plus1s' | 'shake';
-export type QuickEyesOrder = 'asc' | 'desc';
+export type QuickEyesOrder = 'asc' | 'desc' | 'random';
 
 export interface QuickEyesConfig {
   gridSize: QuickEyesGridSize;
@@ -75,14 +75,13 @@ export interface QuickEyesConfig {
   timeLimitSec: QuickEyesTimeLimit;
   penaltyMode: QuickEyesPenaltyMode;
   order: QuickEyesOrder;
-  hiddenMode: boolean;
 }
 
 export interface QuickEyesPlayerProgress {
   completedCount: number; // how many numbers clicked correctly so far
   /** Grid indexes already tapped correctly. Safe to broadcast (reveals no values). */
   completedIndexes: number[];
-  /** Next expected number; null when finished; HIDDEN_VALUE (-1) in hidden mode. */
+  /** Next number the player must tap; null when finished. */
   nextTarget: number | null;
   mistakes: number;
   penaltySeconds: number;
@@ -95,7 +94,7 @@ export interface QuickEyesPlayerProgress {
 export interface QuickEyesState {
   config: QuickEyesConfig;
   seed: number;
-  /** Length = gridSize * gridSize. Values 1..targetCount, null for filler cells. HIDDEN_VALUE (-1) for every value while hidden mode is active. */
+  /** Length = gridSize * gridSize. Values 1..targetCount, null for filler cells. */
   cells: (number | null)[];
   phase: 'countdown' | 'playing' | 'finished';
   /** Server timestamps (ms) */

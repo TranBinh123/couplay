@@ -42,8 +42,29 @@ export function generateSeededQuickEyesBoard(
 export function getExpectedNumber(
   completedCount: number,
   targetCount: number,
-  order: QuickEyesOrder
+  order: Exclude<QuickEyesOrder, 'random'>
 ): number | null {
   if (completedCount >= targetCount) return null;
   return order === 'asc' ? completedCount + 1 : targetCount - completedCount;
+}
+
+/**
+ * Next number the player must tap. Random order picks uniformly among the
+ * numbers this player has not found yet.
+ */
+export function pickNextTarget(
+  completedCount: number,
+  completedValues: number[],
+  targetCount: number,
+  order: QuickEyesOrder,
+  rng: () => number = Math.random
+): number | null {
+  if (completedCount >= targetCount) return null;
+  if (order !== 'random') return getExpectedNumber(completedCount, targetCount, order);
+  const done = new Set(completedValues);
+  const remaining: number[] = [];
+  for (let v = 1; v <= targetCount; v++) {
+    if (!done.has(v)) remaining.push(v);
+  }
+  return remaining[Math.floor(rng() * remaining.length)];
 }
