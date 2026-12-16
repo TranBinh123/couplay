@@ -140,15 +140,14 @@ class RoomManager {
   }
 
   public isValidQuickEyesConfig(value: unknown, currentGridSize = 5): value is Partial<QuickEyesConfig> {
-    if (!this.hasOnlyKeys(value, ['gridSize', 'targetCount', 'timeLimitSec', 'penaltyMode', 'order', 'hiddenMode'])) return false;
+    if (!this.hasOnlyKeys(value, ['gridSize', 'targetCount', 'timeLimitSec', 'penaltyMode', 'order'])) return false;
     const gridSize = value.gridSize ?? currentGridSize;
     const targetCount = value.targetCount;
     return (value.gridSize === undefined || QUICK_EYES_GRID_SIZES.includes(value.gridSize as QuickEyesConfig['gridSize'])) &&
       (targetCount === undefined || (Number.isInteger(targetCount as number) && (targetCount as number) >= 1 && (targetCount as number) <= (gridSize as number) ** 2)) &&
       (value.timeLimitSec === undefined || QUICK_EYES_TIME_OPTIONS.includes(value.timeLimitSec as QuickEyesConfig['timeLimitSec'])) &&
       (value.penaltyMode === undefined || ['none', 'plus1s', 'shake'].includes(String(value.penaltyMode))) &&
-      (value.order === undefined || ['asc', 'desc'].includes(String(value.order))) &&
-      (value.hiddenMode === undefined || typeof value.hiddenMode === 'boolean');
+      (value.order === undefined || ['asc', 'desc', 'random'].includes(String(value.order)));
   }
 
   public updateRoomConfig(room: Room, input: unknown): Room | null {

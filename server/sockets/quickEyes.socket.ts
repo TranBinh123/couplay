@@ -1,13 +1,6 @@
 import type { Server, Socket } from 'socket.io';
-import {
-  QUICK_EYES_COUNTDOWN_MS,
-  QUICK_EYES_PLUS_ONE_LOCK_MS,
-  QUICK_EYES_REVEAL_MS,
-} from '../../shared/constants';
-import {
-  generateSeededQuickEyesBoard,
-  getExpectedNumber,
-} from '../../shared/quickEyesLogic';
+import { QUICK_EYES_COUNTDOWN_MS, QUICK_EYES_PLUS_ONE_LOCK_MS } from '../../shared/constants';
+import { generateSeededQuickEyesBoard, pickNextTarget } from '../../shared/quickEyesLogic';
 import type {
   QuickEyesConfig,
   QuickEyesPlayerProgress,
@@ -15,7 +8,7 @@ import type {
   Room,
 } from '../../shared/types';
 import { roomManager } from '../rooms/roomManager';
-import { emitRoomState, isQuickEyesHidden } from './socketUtils';
+import { emitRoomState } from './socketUtils';
 
 /** Time limit ran out: more correct numbers wins, equal means draw. */
 function resolveTimeoutWinner(room: Room, qe: QuickEyesState): string | 'draw' {
@@ -48,25 +41,6 @@ function endMatch(
   emitRoomState(io, room);
 }
 
-/** Privately tells one player where their next target sits (hidden mode only). */
-function revealNextTarget(io: Server, room: Room, playerId: string): void {
-  const qe = room.game?.type === 'quickEyes' ? room.game.data : null;
-  const player = room.players.find((p) => p.id === playerId);
-  if (!qe || !player || !isQuickEyesHidden(qe)) return;
-
-  const progress = qe.progressByPlayerId[playerId];
-  if (!progress || progress.nextTarget === null) return;
-
-  const index = qe.cells.indexOf(progress.nextTarget);
-  if (index < 0) return;
-
-  io.to(player.socketId).emit('quickEyes:reveal', {
-    index,
-    value: progress.nextTarget,
-    durationMs: QUICK_EYES_REVEAL_MS,
-  });
-}
-
 export function startQuickEyesMatch(
   io: Server,
   room: Room,
@@ -97,7 +71,7 @@ export function startQuickEyesMatch(
     progressByPlayerId[player.id] = {
       completedCount: 0,
       completedIndexes: [],
-      nextTarget: getExpectedNumber(0, targetCount, config.order),
+      nextTarget: pickNextTarget(0, [], targetCount, config.order),
       mistakes: 0,
       penaltySeconds: 0,
       lockedUntil: 0,
@@ -131,9 +105,6 @@ export function startQuickEyesMatch(
 
     currentRoom.game.data.phase = 'playing';
     emitRoomState(io, currentRoom);
-    for (const p of currentRoom.players) {
-      revealNextTarget(io, currentRoom, p.id);
-    }
   }, QUICK_EYES_COUNTDOWN_MS);
   roomManager.registerGameTimer(room.code, goTimer);
 
@@ -189,13 +160,18 @@ export function registerQuickEyesSocket(io: Server, socket: Socket): void {
     if (value === null || value === undefined) return;
     if (progress.completedIndexes.includes(index)) return;
 
-    const expected = getExpectedNumber(progress.completedCount, qe.config.targetCount, qe.config.order);
+    const expected = progress.nextTarget;
     if (expected === null) return;
 
     if (value === expected) {
       progress.completedIndexes.push(index);
       progress.completedCount += 1;
-      progress.nextTarget = getExpectedNumber(progress.completedCount, qe.config.targetCount, qe.config.order);
+      progress.nextTarget = pickNextTarget(
+        progress.completedCount,
+        progress.completedIndexes.map((i) => qe.cells[i] as number),
+        qe.config.targetCount,
+        qe.config.order
+      );
 
       if (progress.completedCount >= qe.config.targetCount) {
         // First to finish wins right away.
@@ -206,7 +182,6 @@ export function registerQuickEyesSocket(io: Server, socket: Socket): void {
       }
 
       emitRoomState(io, room);
-      revealNextTarget(io, room, player.id);
       return;
     }
 
@@ -219,8 +194,7 @@ export function registerQuickEyesSocket(io: Server, socket: Socket): void {
 
     socket.emit('quickEyes:mistake', {
       index,
-      // Hidden mode: the wrong cell's value would leak information, so withhold it.
-      value: isQuickEyesHidden(qe) ? null : value,
+      value,
       penaltyMode: qe.config.penaltyMode,
       lockDurationMs: qe.config.penaltyMode === 'plus1s' ? QUICK_EYES_PLUS_ONE_LOCK_MS : 0,
     });

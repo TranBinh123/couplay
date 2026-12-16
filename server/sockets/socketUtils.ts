@@ -1,19 +1,10 @@
 import type { Server, Socket } from 'socket.io';
-import { DOTS_HIDDEN_OWNER, HIDDEN_VALUE } from '../../shared/constants';
+import { DOTS_HIDDEN_OWNER } from '../../shared/constants';
 import type { QuickEyesPlayerProgress, QuickEyesState, Room } from '../../shared/types';
-
-/** Hidden Numbers mode keeps every value secret until the match finishes. */
-export function isQuickEyesHidden(qe: QuickEyesState): boolean {
-  return qe.config.hiddenMode && qe.phase !== 'finished';
-}
 
 /**
  * Copy of a room that is safe to broadcast to every socket in it.
- * - Strips socket ids and server-only lockout timestamps.
- * - In hidden mode, removes every value that would let a client solve the board:
- *   cell values, the board seed (the PRNG is public, so the seed reveals the board)
- *   and next targets. Each player receives their own next target through a
- *   private `quickEyes:reveal` event.
+ * Strips socket ids and server-only lockout timestamps.
  */
 export function toPublicRoom(room: Room): Room {
   const players = room.players.map((p) => ({ ...p, socketId: '' }));
@@ -44,30 +35,15 @@ export function toPublicRoom(room: Room): Room {
   }
 
   const qe = game.data;
-  const hidden = isQuickEyesHidden(qe);
-
   const progressByPlayerId: Record<string, QuickEyesPlayerProgress> = {};
   for (const [playerId, progress] of Object.entries(qe.progressByPlayerId)) {
-    progressByPlayerId[playerId] = {
-      ...progress,
-      lockedUntil: 0,
-      nextTarget:
-        hidden && progress.nextTarget !== null ? HIDDEN_VALUE : progress.nextTarget,
-    };
+    progressByPlayerId[playerId] = { ...progress, lockedUntil: 0 };
   }
 
   return {
     ...room,
     players,
-    game: {
-      type: 'quickEyes',
-      data: {
-        ...qe,
-        seed: hidden ? 0 : qe.seed,
-        cells: hidden ? qe.cells.map((v) => (v === null ? null : HIDDEN_VALUE)) : qe.cells,
-        progressByPlayerId,
-      },
-    },
+    game: { type: 'quickEyes', data: { ...qe, progressByPlayerId } },
   };
 }
 
