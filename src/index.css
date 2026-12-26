@@ -28,6 +28,16 @@
     /* Chặn cuộn ngang ngoài ý muốn trên màn hình hẹp */
     overflow-x: hidden;
     -webkit-tap-highlight-color: transparent;
+    /* Chữ không chọn được: chạm vào tên hay thẻ game không bật "Chạm để tìm kiếm" của Chrome Android */
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* Ô nhập vẫn phải chọn, sửa và dán được */
+  input,
+  textarea {
+    -webkit-user-select: text;
+    user-select: text;
   }
 
   /* Bỏ độ trễ double-tap-zoom và tránh zoom nhầm khi bấm liên tục (Nhanh Mắt, Caro) */
