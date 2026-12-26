@@ -270,6 +270,13 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
           <span>{t.selectGameTitle}</span>
         </div>
 
+        {!isHost && (
+          <p className="mb-3.5 flex items-center gap-1.5 text-sm font-semibold text-[#111217]/75">
+            <Crown className="h-4 w-4 shrink-0 text-[#EF223C]" />
+            <span className="min-w-0 break-words">{t.hostPicksGame(partner?.name ?? t.host)}</span>
+          </p>
+        )}
+
         <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {(
             [
