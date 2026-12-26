@@ -1,4 +1,4 @@
-import { ArrowRight, Eye, Grid3X3, Heart, Loader2, Plane, PlusCircle, Square, Users } from 'lucide-react';
+import { ArrowRight, Eye, Grid3X3, Heart, Loader2, Palette, Plane, PlusCircle, Square, Users } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { TrophyVisual } from '../components/TrophyVisual';
 import { useLanguage } from '../context/LanguageContext';
@@ -200,7 +200,17 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ trophyUrl }) => {
           <span>{t.gamesIncluded}</span>
         </div>
 
-        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 sm:gap-4">
+          <div className="flex items-start gap-3 rounded-2xl border border-white/85 bg-white/92 p-4 shadow-sm backdrop-blur-md sm:block sm:p-5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF4DB] text-[#9A5B00]">
+              <Palette className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="sm:mt-3 text-base font-extrabold text-[#111217]">{t.drawName}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-[#111217]/70">{t.drawShort}</p>
+            </div>
+          </div>
+
           <div className="flex items-start gap-3 rounded-2xl border border-white/85 bg-white/92 p-4 shadow-sm backdrop-blur-md sm:block sm:p-5">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EF223C] text-white">
               <Grid3X3 className="h-5 w-5" />

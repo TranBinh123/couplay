@@ -9,13 +9,15 @@ import {
   registerPlaneShooterSocket,
 } from './planeShooter.socket';
 import { clearDotsSecrets, registerDotsSocket } from './dots.socket';
+import { clearDrawSecrets, registerDrawSocket } from './draw.socket';
 import { registerQuickEyesSocket } from './quickEyes.socket';
 import { asString, emitRoomState, leaveOtherRooms, toPublicRoom } from './socketUtils';
 
-/** Drops every server-only game secret for a room (plane layouts, dots tile values). */
+/** Drops every server-only game secret for a room (plane layouts, dots tile values, words to draw). */
 function clearGameSecrets(roomCode: string): void {
   clearPlaneShooterSecrets(roomCode);
   clearDotsSecrets(roomCode);
+  clearDrawSecrets(roomCode);
 }
 
 export function registerSockets(io: Server): void {
@@ -156,6 +158,7 @@ export function registerSockets(io: Server): void {
     registerQuickEyesSocket(io, socket);
     registerPlaneShooterSocket(io, socket);
     registerDotsSocket(io, socket);
+    registerDrawSocket(io, socket);
 
     socket.on('disconnect', () => {
       const info = roomManager.markDisconnected(socket.id, (updatedRoom, removedPlayerId, roomCode) => {

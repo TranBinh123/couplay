@@ -77,9 +77,17 @@ export const DOTS_REVEAL_MS = 2500;
 /** Placeholder owner sent to clients for every claimed box while scores are hidden. */
 export const DOTS_HIDDEN_OWNER = '__hidden__';
 
+/** Draw & Guess: an even number of rounds, so both players draw equally often. */
+export const DRAW_ROUNDS = 6;
+export const DRAW_ROUND_SECONDS = 60;
+export const DRAW_REVEAL_MS = 4000;
+export const DRAW_WIDTH = 800;
+export const DRAW_HEIGHT = 600;
+export const DRAW_COLORS = ['#111217', '#EF223C', '#0B66FF', '#16A34A'] as const;
+
 /** Penalty lockout after a wrong tap in 'plus1s' mode. Server sends this to the client. */
 export const QUICK_EYES_PLUS_ONE_LOCK_MS = 1000;
 /** Countdown before a Quick Eyes match starts (3-2-1-GO). */
 export const QUICK_EYES_COUNTDOWN_MS = 3200;
 /** Games a room may select. */
-export const ROOM_GAMES: GameType[] = ['caro', 'quickEyes', 'planeShooter', 'dots'];
+export const ROOM_GAMES: GameType[] = ['caro', 'quickEyes', 'planeShooter', 'dots', 'draw'];

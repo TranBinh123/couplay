@@ -9,6 +9,7 @@ import {
   HelpCircle,
   Info,
   Link2,
+  Palette,
   Plane,
   Square,
   Play,
@@ -23,6 +24,8 @@ import {
   CARO_SIZES,
   CARO_TURN_OPTIONS,
   DOTS_SIZES,
+  DRAW_ROUNDS,
+  DRAW_ROUND_SECONDS,
   QUICK_EYES_GRID_SIZES,
   QUICK_EYES_TIME_OPTIONS,
 } from '../../shared/constants';
@@ -46,6 +49,7 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
     startQuickEyes,
     startPlaneShooter,
     startDots,
+    startDraw,
   } = useSocket();
 
   const [copiedType, setCopiedType] = useState<'code' | 'link' | null>(null);
@@ -87,6 +91,8 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
       startQuickEyes();
     } else if (selectedGame === 'dots') {
       startDots();
+    } else if (selectedGame === 'draw') {
+      startDraw();
     } else {
       startPlaneShooter();
     }
@@ -264,9 +270,15 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
           <span>{t.selectGameTitle}</span>
         </div>
 
-        <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {(
             [
+              {
+                id: 'draw' as GameType,
+                name: t.drawName,
+                desc: t.drawShort,
+                icon: Palette,
+              },
               {
                 id: 'caro' as GameType,
                 name: t.caroName,
@@ -654,6 +666,12 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
                 </span>
               </button>
             </div>
+          </div>
+        )}
+
+        {selectedGame === 'draw' && (
+          <div className="mt-2 rounded-2xl border border-[#111217]/10 bg-[#F3F8FE] p-4 text-sm text-[#111217]/75">
+            {t.drawDesc(DRAW_ROUNDS, DRAW_ROUND_SECONDS)}
           </div>
         )}
 

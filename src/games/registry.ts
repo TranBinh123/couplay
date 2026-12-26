@@ -25,4 +25,8 @@ export const GAME_REGISTRY: Record<GameType, GameModuleMeta> = {
     id: 'dots',
     available: true,
   },
+  draw: {
+    id: 'draw',
+    available: true,
+  },
 };

@@ -74,6 +74,11 @@
 - **Cài đặt linh hoạt**: Kích thước (`3×3` đến `6×6`), số lượng số (`≤` tổng ô), thời gian (`30s / 60s / 90s / Không giới hạn`), chế độ phạt (`Không` / `+1s khóa 1s` / `Rung`), thứ tự (`Tăng dần` / `Giảm dần`), và **Chế độ Ẩn số** (chỉ hé lộ số mục tiêu tiếp theo trong 1 giây rồi ẩn).
 - **Kịch tính**: Âm thanh tăng dần cao độ (*lên nốt*) khi bấm đúng, chỉ dẫn `"Cần tìm: X"` ngay dưới lưới, và cảnh báo `"Đối thủ sắp về đích!"` khi đối phương chỉ còn 2–3 số.
 
+### Game 5: Vẽ & Đoán (chơi cùng phe)
+- Hai người thay nhau vẽ 6 từ, mỗi từ 60 giây; đoán không phân biệt dấu, hoa/thường, khoảng trắng.
+- Từ khóa chỉ nằm ở server và chỉ gửi cho người đang vẽ. Thêm/bớt từ trong `server/sockets/drawWords.ts`.
+- Số lượt, thời gian và màu bút: các hằng `DRAW_*` trong `shared/constants.ts`.
+
 ---
 
 ## 3. Hướng Dẫn Chạy Local

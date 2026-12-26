@@ -83,6 +83,9 @@ interface SocketContextValue {
   pickDotsTile: (slot: 0 | 1) => void;
   drawDotsEdge: (edge: number) => void;
   rematchDots: () => void;
+  startDraw: () => void;
+  guessDraw: (text: string) => void;
+  rematchDraw: () => void;
 }
 
 const SocketContext = createContext<SocketContextValue | null>(null);
@@ -355,6 +358,18 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     socketRef.current?.emit('dots:rematch');
   }, []);
 
+  const startDraw = useCallback(() => {
+    socketRef.current?.emit('draw:start');
+  }, []);
+
+  const guessDraw = useCallback((text: string) => {
+    socketRef.current?.emit('draw:guess', { text });
+  }, []);
+
+  const rematchDraw = useCallback(() => {
+    socketRef.current?.emit('draw:rematch');
+  }, []);
+
   const clearSystemNotice = useCallback(() => setSystemNotice(null), []);
 
   return (
@@ -395,6 +410,9 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         pickDotsTile,
         drawDotsEdge,
         rematchDots,
+        startDraw,
+        guessDraw,
+        rematchDraw,
       }}
     >
       {children}

@@ -49,9 +49,7 @@ export function toPublicRoom(room: Room): Room {
 
 /** The only sanctioned way to send `room:state`. Refreshes the server clock first. */
 export function emitRoomState(io: Server, room: Room): void {
-  if (room.game?.type === 'caro' || room.game?.type === 'quickEyes') {
-    room.game.data.serverNow = Date.now();
-  } else if (room.game?.type === 'planeShooter') {
+  if (room.game && 'serverNow' in room.game.data) {
     room.game.data.serverNow = Date.now();
   }
   io.to(room.code).emit('room:state', toPublicRoom(room));

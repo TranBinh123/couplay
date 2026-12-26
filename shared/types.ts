@@ -1,6 +1,6 @@
 export type Language = 'vi' | 'en';
 
-export type GameType = 'caro' | 'quickEyes' | 'planeShooter' | 'dots';
+export type GameType = 'caro' | 'quickEyes' | 'planeShooter' | 'dots' | 'draw';
 
 export type RoomStatus = 'waiting' | 'playing' | 'finished';
 
@@ -207,11 +207,51 @@ export interface DotsState {
   winner: string | 'draw' | null;
 }
 
+// ==========================================
+// Game 5: Draw & Guess (co-op)
+// ==========================================
+export interface DrawStroke {
+  /** Index into DRAW_COLORS. */
+  color: number;
+  /** Flat [x0, y0, x1, y1, ...] in DRAW_WIDTH x DRAW_HEIGHT units. */
+  points: number[];
+}
+
+/** A batch of live points; `start` begins a new stroke, otherwise it extends the last one. */
+export interface DrawPointsEvent extends DrawStroke {
+  start: boolean;
+}
+
+export interface DrawSync {
+  /** Only the drawer gets the word. */
+  word: string | null;
+  strokes: DrawStroke[];
+}
+
+export interface DrawState {
+  phase: 'drawing' | 'reveal' | 'finished';
+  /** 1-based. */
+  round: number;
+  totalRounds: number;
+  drawerId: string;
+  /** The word with every letter replaced by "_"; spaces are kept. */
+  mask: string;
+  /** Null until the round ends. */
+  word: string | null;
+  solved: boolean;
+  /** Words solved together. */
+  teamScore: number;
+  guesses: Array<{ id: number; text: string; correct: boolean }>;
+  turnDeadline: number;
+  serverNow: number;
+}
+
 export type ActiveGameState =
   | { type: 'caro'; data: CaroState }
   | { type: 'quickEyes'; data: QuickEyesState }
   | { type: 'planeShooter'; data: PlaneShooterState }
-  | { type: 'dots'; data: DotsState };
+  | { type: 'dots'; data: DotsState }
+  | { type: 'draw'; data: DrawState };
 
 // ==========================================
 // Room & Reactions

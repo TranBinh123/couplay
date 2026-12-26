@@ -11,6 +11,7 @@ import { ScenicBackdrop } from './components/ScenicBackdrop';
 import { LanguageProvider } from './context/LanguageContext';
 import { SocketProvider, useSocket } from './context/SocketContext';
 import { CaroGame } from './games/Caro/CaroGame';
+import { DrawGame } from './games/Draw/DrawGame';
 import { DotsGame } from './games/Dots/DotsGame';
 import { PlaneShooterGame } from './games/PlaneShooter/PlaneShooterGame';
 import { QuickEyesGame } from './games/QuickEyes/QuickEyesGame';
@@ -47,6 +48,10 @@ const AppShell: React.FC = () => {
 
     if (room.game?.type === 'dots') {
       return <DotsGame room={room} dots={room.game.data} />;
+    }
+
+    if (room.game?.type === 'draw') {
+      return <DrawGame room={room} draw={room.game.data} />;
     }
 
     return <RoomHubPage room={room} trophyUrl={trophyUrl} />;
