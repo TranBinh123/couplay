@@ -82,6 +82,7 @@ export const CaroGame: React.FC<CaroGameProps> = ({ room, caro }) => {
   // Hover endpoints preview for Blocked-2-Ends awareness
   const hoverEndpoints = useMemo(() => {
     if (!hoverCoord || !isMyTurn || !mySymbol || !caro.blockedBothEndsRule) return [];
+    if (caro.board[hoverCoord.row * caro.config.size + hoverCoord.col] !== null) return [];
     return getHoverEndpoints(
       caro.board,
       caro.config.size,
@@ -155,7 +156,7 @@ export const CaroGame: React.FC<CaroGameProps> = ({ room, caro }) => {
         </button>
 
         {/* Thông tin ván: nằm giữa thanh trên màn hình ≥ sm */}
-        <div className="hidden items-center gap-3 text-xs font-medium text-[#111217]/75 sm:flex">
+        <div className="hidden items-center gap-3 rounded-full bg-white/90 px-4 py-1.5 text-xs font-medium text-[#111217]/75 sm:flex">
           {matchInfo}
         </div>
 
@@ -171,7 +172,7 @@ export const CaroGame: React.FC<CaroGameProps> = ({ room, caro }) => {
       </div>
 
       {/* Thông tin ván: dòng riêng trên điện thoại */}
-      <div className="mb-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-center text-xs font-medium text-[#111217]/75 sm:hidden">
+      <div className="mx-auto mb-3 flex w-fit flex-wrap items-center justify-center gap-x-2 gap-y-0.5 rounded-full bg-white/90 px-4 py-1.5 text-center text-xs font-medium text-[#111217]/75 sm:hidden">
         {matchInfo}
       </div>
 
@@ -210,12 +211,16 @@ export const CaroGame: React.FC<CaroGameProps> = ({ room, caro }) => {
                       secondsLeft <= 5 ? 'text-[#EF223C]' : 'text-[#111217]/60'
                     }`}
                   />
-                  <span className={secondsLeft <= 5 ? 'text-[#EF223C]' : ''}>
+                  <span
+                    key={secondsLeft <= 5 ? secondsLeft : 'calm'}
+                    className={secondsLeft <= 5 ? 'animate-tick text-[#EF223C]' : ''}
+                  >
                     {secondsLeft}s
                   </span>
                 </div>
                 <span
-                  className={`text-xs font-semibold sm:mt-0.5 ${
+                  key={caro.currentTurn}
+                  className={`animate-tick text-xs font-semibold sm:mt-0.5 ${
                     isMyTurn ? 'text-[#EF223C]' : 'text-[#111217]/65'
                   }`}
                 >
@@ -256,10 +261,11 @@ export const CaroGame: React.FC<CaroGameProps> = ({ room, caro }) => {
         {caro.winner === null && (
           <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#DFE5EB]">
             <div
-              className={`h-full transition-all duration-200 ${
+              key={caro.turnDeadline}
+              className={`h-full origin-left transition-transform duration-1000 ease-linear ${
                 secondsLeft <= 5 ? 'bg-[#EF223C]' : 'bg-[#111217]'
               }`}
-              style={{ width: `${timerPercent}%` }}
+              style={{ transform: `scaleX(${timerPercent / 100})` }}
             />
           </div>
         )}
@@ -269,7 +275,7 @@ export const CaroGame: React.FC<CaroGameProps> = ({ room, caro }) => {
       {(caro.lastTimeoutSymbol || blockedNoticeText) && caro.winner === null && (
         <div className="mb-3 space-y-2 sm:mb-4">
           {caro.lastTimeoutSymbol && (
-            <div className="flex items-center gap-2 rounded-xl border border-amber-500/35 bg-white px-4 py-2.5 text-xs font-medium text-[#111217]">
+            <div className="animate-rise flex items-center gap-2 rounded-xl border border-amber-500/35 bg-white px-4 py-2.5 text-xs font-medium text-[#111217]">
               <Clock className="h-4 w-4 text-amber-600 shrink-0" />
               <span>
                 {t.caroTimeoutMsg} {caro.currentTurn}.
@@ -277,7 +283,7 @@ export const CaroGame: React.FC<CaroGameProps> = ({ room, caro }) => {
             </div>
           )}
           {blockedNoticeText && (
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-[#EF223C]/35 bg-white px-4 py-2.5 text-xs font-semibold text-[#EF223C]">
+            <div className="animate-rise flex items-center justify-between gap-3 rounded-xl border border-[#EF223C]/35 bg-white px-4 py-2.5 text-xs font-semibold text-[#EF223C]">
               <div className="flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4 shrink-0" />
                 <span>{blockedNoticeText}</span>
@@ -297,13 +303,13 @@ export const CaroGame: React.FC<CaroGameProps> = ({ room, caro }) => {
       {/* Finish overlay: floats above the board without changing its layout */}
       {caro.winner !== null && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[#111217]/55 px-4 py-6 backdrop-blur-sm"
+          className="animate-overlay fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[#111217]/55 px-4 py-6 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-label={t.finished}
         >
-          <div className="my-auto w-full max-w-md rounded-2xl border border-white/70 bg-white p-5 text-center shadow-2xl sm:p-6">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#EF223C]/10 text-[#EF223C]">
+          <div className="animate-dialog my-auto w-full max-w-md rounded-2xl border border-white/70 bg-white p-5 text-center shadow-2xl sm:p-6">
+            <div className="animate-trophy mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#EF223C]/10 text-[#EF223C]">
               <Trophy className="h-6 w-6" />
             </div>
             <h3 className="text-lg font-extrabold text-[#111217]">
@@ -340,6 +346,9 @@ export const CaroGame: React.FC<CaroGameProps> = ({ room, caro }) => {
                 </button>
               )}
 
+              {!isHost && (
+                <p className="self-center text-xs font-semibold text-[#111217]/65">{t.waitingForHost}</p>
+              )}
               <button
                 type="button"
                 onClick={() => backToHub('caro')}
@@ -375,7 +384,7 @@ export const CaroGame: React.FC<CaroGameProps> = ({ room, caro }) => {
       )}
 
       {/* Square Caro Grid */}
-      <div className="flex flex-col items-center">
+      <div className="animate-rise flex flex-col items-center">
         <div
           className="w-full rounded-2xl border border-[#111217]/15 bg-white p-1.5 shadow-sm sm:p-3"
           style={{
@@ -386,6 +395,8 @@ export const CaroGame: React.FC<CaroGameProps> = ({ room, caro }) => {
             className="grid aspect-square w-full touch-manipulation gap-px rounded-xl bg-[#111217]/15 p-px sm:gap-[2px] sm:p-[2px]"
             style={{
               gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`,
+              // Equal rows: a placed piece must not stretch its row.
+              gridTemplateRows: `repeat(${size}, minmax(0, 1fr))`,
             }}
             onMouseLeave={() => setHoverCoord(null)}
           >
@@ -410,7 +421,8 @@ export const CaroGame: React.FC<CaroGameProps> = ({ room, caro }) => {
                   }}
                   onClick={() => {
                     if (canClick) {
-                      setHoverCoord(null);
+                      // Keep the ghost piece as instant feedback until the server confirms.
+                      setHoverCoord({ row, col });
                       makeCaroMove(row, col);
                     }
                   }}
@@ -481,7 +493,7 @@ export const CaroGame: React.FC<CaroGameProps> = ({ room, caro }) => {
         </div>
 
         {caro.blockedBothEndsRule && (
-          <p className="mt-3 text-center text-xs text-[#111217]/65">
+          <p className="mt-3 rounded-full bg-white/90 px-4 py-1.5 text-center text-xs text-[#111217]/75">
             <span className="hidden [@media(hover:hover)]:inline">{t.caroHoverTip} · </span>
             {partner?.name}: {partnerSymbol}
           </p>

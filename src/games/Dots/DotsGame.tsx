@@ -267,7 +267,7 @@ export const DotsGame: React.FC<DotsGameProps> = ({ room, dots }) => {
 
   const phasePanel =
     dots.phase === 'choose' || dots.phase === 'reveal' ? (
-      <div className="mb-4 rounded-2xl border border-[#111217]/12 bg-white p-4 text-center shadow-xs">
+      <div className="animate-rise mb-4 rounded-2xl border border-[#111217]/12 bg-white p-4 text-center shadow-xs">
         <h3 className="text-sm font-extrabold text-[#111217]">{t.dotsChooseTitle}</h3>
         {dots.phase === 'choose' && (
           <p className="mt-1 text-xs text-[#111217]/70">
@@ -294,13 +294,13 @@ export const DotsGame: React.FC<DotsGameProps> = ({ room, dots }) => {
     <div className="mx-auto flex w-full max-w-[560px] flex-col items-center px-4 pb-8 pt-2">
       {dots.phase === 'finished' && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[#111217]/55 px-4 py-6 backdrop-blur-sm"
+          className="animate-overlay fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[#111217]/55 px-4 py-6 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-label={t.finished}
         >
-          <div className="my-auto w-full max-w-md rounded-2xl border border-white/70 bg-white p-5 text-center shadow-2xl sm:p-6">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#EF223C]/10 text-[#EF223C]">
+          <div className="animate-dialog my-auto w-full max-w-md rounded-2xl border border-white/70 bg-white p-5 text-center shadow-2xl sm:p-6">
+            <div className="animate-trophy mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#EF223C]/10 text-[#EF223C]">
               <Trophy className="h-6 w-6" />
             </div>
             <h3 className="text-lg font-extrabold text-[#111217]">{finishedText}</h3>
@@ -317,6 +317,9 @@ export const DotsGame: React.FC<DotsGameProps> = ({ room, dots }) => {
                   <RotateCcw className="h-4 w-4" />
                   <span>{t.playAgain}</span>
                 </button>
+              )}
+              {me?.role !== 'host' && (
+                <p className="self-center text-xs font-semibold text-[#111217]/65">{t.waitingForHost}</p>
               )}
               <button
                 type="button"
@@ -336,12 +339,13 @@ export const DotsGame: React.FC<DotsGameProps> = ({ room, dots }) => {
           <span className="inline-block h-3 w-3 rounded-full" style={{ backgroundColor: myColor }} />
           <span className="tabular-nums">{t.dotsScoreLine(myScoreLabel, partnerScoreLabel)}</span>
         </div>
-        <span className="text-[11px] font-semibold text-[#111217]/60">{t.dotsGridLabel(size)}</span>
+        <span className="rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-semibold text-[#111217]/75">{t.dotsGridLabel(size)}</span>
       </div>
 
       {dots.phase === 'playing' && (
         <div
-          className={`mb-3 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-extrabold ${
+          key={dots.currentTurnPlayerId}
+          className={`animate-tick mb-3 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-extrabold ${
             myTurn ? 'bg-[#EF223C] text-white shadow-sm' : 'bg-[#DFE5EB] text-[#111217]'
           }`}
         >
@@ -408,14 +412,14 @@ export const DotsGame: React.FC<DotsGameProps> = ({ room, dots }) => {
       )}
 
       {/* Board */}
-      <div className="relative w-full">
+      <div className="animate-rise relative w-full">
         {captureToast && (
-          <div className="pointer-events-none absolute left-1/2 top-2 z-20 -translate-x-1/2 whitespace-nowrap rounded-xl bg-[#111217] px-4 py-2 text-xs font-bold text-white shadow-lg">
+          <div key={captureToast.seq} className="animate-drop pointer-events-none absolute left-1/2 top-2 z-20 -translate-x-1/2 whitespace-nowrap rounded-xl bg-[#111217] px-4 py-2 text-xs font-bold text-white shadow-lg">
             {captureToast.text}
           </div>
         )}
         {notice && (
-          <div className="pointer-events-none absolute left-1/2 top-2 z-20 -translate-x-1/2 whitespace-nowrap rounded-xl bg-[#EF223C] px-4 py-2 text-xs font-bold text-white shadow-lg">
+          <div key={notice.seq} className="animate-drop pointer-events-none absolute left-1/2 top-2 z-20 -translate-x-1/2 whitespace-nowrap rounded-xl bg-[#EF223C] px-4 py-2 text-xs font-bold text-white shadow-lg">
             {notice.text}
           </div>
         )}
@@ -489,6 +493,8 @@ export const DotsGame: React.FC<DotsGameProps> = ({ room, dots }) => {
                 return (
                   <line
                     key={`edge-${idx}`}
+                    pathLength={1}
+                    className={idx === dots.lastMove?.edge ? 'animate-edge-draw' : undefined}
                     x1={x1}
                     y1={y1}
                     x2={x2}
@@ -544,7 +550,7 @@ export const DotsGame: React.FC<DotsGameProps> = ({ room, dots }) => {
 
       {/* Hint on the board when it is not your turn */}
       {dots.phase === 'playing' && !myTurn && (
-        <p className="mt-3 text-center text-xs text-[#111217]/60">{t.dotsNotYourTurn}</p>
+        <p className="mt-3 rounded-full bg-white/90 px-4 py-1.5 text-center text-xs text-[#111217]/75">{t.dotsNotYourTurn}</p>
       )}
     </div>
   );

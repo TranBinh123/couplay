@@ -12,7 +12,7 @@ const isProduction = process.env.NODE_ENV === 'production';
 
 const allowedOrigins = (process.env.CORS_ORIGIN || '*')
   .split(',')
-  .map((o) => o.trim())
+  .map((o) => o.trim().replace(/\/+$/, '')) // browsers send Origin without a trailing slash
   .filter(Boolean);
 
 const PUBLIC_ASSETS_DIR = path.resolve(process.cwd(), 'public', 'assets');

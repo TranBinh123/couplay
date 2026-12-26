@@ -49,9 +49,9 @@ export const FloatingReactions: React.FC = () => {
         aria-live="polite"
       >
         <div className="relative h-full w-full max-w-lg">
-          {reactions.map((item, idx) => {
+          {reactions.map((item) => {
             const isMine = item.playerId === playerId;
-            const leftPct = 18 + ((idx * 19 + item.emoji.charCodeAt(0)) % 64);
+            const leftPct = 18 + (item.timestamp % 64);
             return (
               <div
                 key={item.id}
@@ -78,7 +78,7 @@ export const FloatingReactions: React.FC = () => {
       <div className="pointer-events-none fixed bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] right-3 z-40 flex flex-col items-end gap-2 sm:left-0 sm:right-0 sm:bottom-4 sm:items-center">
         <div
           className={`pointer-events-auto items-center gap-0.5 rounded-full border border-white/80 bg-white/95 px-2 py-1 shadow-lg backdrop-blur-md sm:gap-1 sm:px-3 sm:py-1.5 ${
-            open ? 'flex' : 'hidden sm:flex'
+            open ? 'animate-rise flex' : 'hidden sm:flex'
           }`}
         >
           {REACTION_EMOJIS.map((emoji) => (

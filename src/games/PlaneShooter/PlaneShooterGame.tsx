@@ -308,7 +308,7 @@ export const PlaneShooterGame: React.FC<PlaneShooterGameProps> = ({
       {/* PHASE 1: FLEET PLACEMENT                              */}
       {/* ===================================================== */}
       {planeShooter.phase === 'placement' && (
-        <div className="grid gap-6 lg:grid-cols-12">
+        <div className="animate-rise grid gap-6 lg:grid-cols-12">
           <div className="rounded-3xl border border-white/85 bg-white/94 p-4 sm:p-6 shadow-md backdrop-blur-md lg:col-span-7">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-sm font-extrabold text-[#111217]">
@@ -523,7 +523,8 @@ export const PlaneShooterGame: React.FC<PlaneShooterGameProps> = ({
               <div className="text-center">
                 {planeShooter.phase === 'playing' ? (
                   <div
-                    className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-extrabold ${
+                    key={planeShooter.currentTurnPlayerId}
+                    className={`animate-tick inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-extrabold ${
                       isMyTurn
                         ? 'bg-[#EF223C] text-white shadow-sm'
                         : 'bg-[#DFE5EB] text-[#111217]'
@@ -573,9 +574,10 @@ export const PlaneShooterGame: React.FC<PlaneShooterGameProps> = ({
           {/* Last Shot Result / Head Explosion Announcement */}
           {planeShooter.lastEvent && planeShooter.phase === 'playing' && (
             <div
-              className={`mb-4 flex items-center justify-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-extrabold shadow-xs ${
+              key={planeShooter.lastEvent.id}
+              className={`animate-piece-pop mb-4 flex items-center justify-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-extrabold shadow-xs ${
                 planeShooter.lastEvent.result === 'head'
-                  ? 'border-[#EF223C] bg-[#EF223C] text-white animate-piece-pop'
+                  ? 'border-[#EF223C] bg-[#EF223C] text-white'
                   : 'border-white/85 bg-white/92 text-[#111217]'
               }`}
             >
@@ -593,8 +595,8 @@ export const PlaneShooterGame: React.FC<PlaneShooterGameProps> = ({
 
           {/* Victory / End Screen Banner */}
           {planeShooter.phase === 'finished' && (
-            <div className="mb-5 rounded-3xl border border-white/85 bg-white/95 p-5 text-center shadow-md backdrop-blur-md">
-              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EF223C]/10 text-[#EF223C]">
+            <div className="animate-dialog mb-5 rounded-3xl border border-white/85 bg-white/95 p-5 text-center shadow-md backdrop-blur-md">
+              <div className="animate-trophy mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EF223C]/10 text-[#EF223C]">
                 <Trophy className="h-6 w-6" />
               </div>
               <h3 className="text-lg font-extrabold text-[#111217]">
@@ -603,14 +605,18 @@ export const PlaneShooterGame: React.FC<PlaneShooterGameProps> = ({
               <p className="mt-1 text-xs text-[#111217]/65">{t.planeRevealedNote}</p>
 
               <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={rematchPlaneShooter}
-                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[#FF354F] to-[#EF223C] px-6 py-2.5 text-sm font-extrabold text-white shadow-md transition-transform hover:scale-[1.02] cursor-pointer"
-                >
-                  <RotateCcw className="h-4 w-4" />
-                  <span>{t.playAgain}</span>
-                </button>
+                {me?.role === 'host' ? (
+                  <button
+                    type="button"
+                    onClick={rematchPlaneShooter}
+                    className="inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[#FF354F] to-[#EF223C] px-6 py-2.5 text-sm font-extrabold text-white shadow-md transition-transform hover:scale-[1.02] cursor-pointer"
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                    <span>{t.playAgain}</span>
+                  </button>
+                ) : (
+                  <p className="text-xs font-semibold text-[#111217]/65">{t.waitingForHost}</p>
+                )}
                 <button
                   type="button"
                   onClick={() => backToHub('planeShooter')}
@@ -623,7 +629,7 @@ export const PlaneShooterGame: React.FC<PlaneShooterGameProps> = ({
           )}
 
           {/* Dual 10x10 Grids */}
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="animate-rise grid gap-5 lg:grid-cols-2">
             {/* LEFT: Enemy Target Grid (Attack + Private Markers) */}
             <div className="rounded-3xl border border-white/85 bg-white/94 p-4 sm:p-5 shadow-md backdrop-blur-md">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

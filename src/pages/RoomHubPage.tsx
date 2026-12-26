@@ -67,7 +67,8 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
       setCopiedType(kind);
       setTimeout(() => setCopiedType(null), 1800);
     } catch {
-      // Clipboard fallback ignored
+      // Clipboard API needs HTTPS or permission: let the user copy by hand instead.
+      window.prompt(kind === 'code' ? t.copyCode : t.copyLink, text);
     }
   };
 
@@ -109,7 +110,7 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
       {/* Top Row: Room Code + Trophy Card (Left) & Players Card (Right) */}
       <div className="grid gap-5 lg:grid-cols-12">
         {/* Room Code Card with Golden Trophy */}
-        <section className="relative flex items-center gap-3 rounded-3xl border border-white/85 bg-white/92 p-5 shadow-md backdrop-blur-md lg:col-span-5">
+        <section className="animate-rise relative flex items-center gap-3 rounded-3xl border border-white/85 bg-white/92 p-5 shadow-md backdrop-blur-md lg:col-span-5">
           <div className="shrink-0 -ml-1 sm:-ml-2">
             <TrophyVisual trophyUrl={trophyUrl} />
           </div>
@@ -153,7 +154,10 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
         </section>
 
         {/* 2 Player Seats Card */}
-        <section className="rounded-3xl border border-white/85 bg-white/92 p-5 shadow-md backdrop-blur-md lg:col-span-7">
+        <section
+          className="animate-rise rounded-3xl border border-white/85 bg-white/92 p-5 shadow-md backdrop-blur-md lg:col-span-7"
+          style={{ animationDelay: '60ms' }}
+        >
           <div className="flex items-center justify-between">
             <h2 className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#111217]">
               <Users className="h-4 w-4 text-[#111217]/75" />
@@ -193,7 +197,7 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
               return (
                 <div
                   key={p.id}
-                  className={`flex items-center justify-between gap-3 rounded-2xl border p-3.5 ${
+                  className={`animate-rise flex items-center justify-between gap-3 rounded-2xl border p-3.5 ${
                     isHostSeat
                       ? 'border-[#EF223C]/45 bg-[#FFF5F6]'
                       : 'border-[#111217]/12 bg-[#F3F8FE]'
@@ -239,7 +243,7 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
                     <div className="text-[11px] font-medium text-[#111217]/55">
                       {t.score}
                     </div>
-                    <div className="font-mono text-2xl font-extrabold leading-tight text-[#111217] tabular-nums">
+                    <div key={p.score} className="animate-tick font-mono text-2xl font-extrabold leading-tight text-[#111217] tabular-nums">
                       {p.score}
                     </div>
                   </div>
@@ -251,7 +255,10 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
       </div>
 
       {/* Middle Section: CHỌN TRÒ CHƠI */}
-      <section className="relative mt-8 rounded-3xl border border-white/85 bg-white/92 p-5 pt-8 shadow-md backdrop-blur-md sm:p-6 sm:pt-9">
+      <section
+        className="animate-rise relative mt-8 rounded-3xl border border-white/85 bg-white/92 p-5 pt-8 shadow-md backdrop-blur-md sm:p-6 sm:pt-9"
+        style={{ animationDelay: '120ms' }}
+      >
         <div className="absolute -top-4 left-5 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#0B66FF] to-[#1D82FF] px-5 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-md">
           <Gamepad2 className="h-4 w-4" />
           <span>{t.selectGameTitle}</span>
@@ -306,7 +313,7 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
                 } ${isHost ? 'cursor-pointer' : 'cursor-default'}`}
               >
                 {active && (
-                  <span className="absolute top-2.5 right-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#EF223C] text-white shadow-2xs">
+                  <span className="animate-piece-pop absolute top-2.5 right-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#EF223C] text-white shadow-2xs">
                     <Check className="h-3 w-3 stroke-[3]" />
                   </span>
                 )}
@@ -334,7 +341,10 @@ export const RoomHubPage: React.FC<RoomHubPageProps> = ({ room, trophyUrl }) => 
       </section>
 
       {/* Bottom Settings Section: Cài đặt ván đấu */}
-      <section className="relative mt-8 rounded-3xl border border-white/85 bg-white/92 p-5 pt-8 shadow-md backdrop-blur-md sm:p-6 sm:pt-9">
+      <section
+        className="animate-rise relative mt-8 rounded-3xl border border-white/85 bg-white/92 p-5 pt-8 shadow-md backdrop-blur-md sm:p-6 sm:pt-9"
+        style={{ animationDelay: '180ms' }}
+      >
         <div className="absolute -top-4 left-5 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#0B66FF] to-[#1D82FF] px-5 py-2 text-xs font-extrabold tracking-wide text-white shadow-md">
           <Settings className="h-4 w-4" />
           <span>{t.gameConfigTitle}</span>

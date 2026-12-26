@@ -57,6 +57,7 @@
 ### Phòng Chơi & Tương Tác Cặp Đôi
 - **Tạo & Mời nhanh**: Sinh mã phòng 6 ký tự in hoa + link mời dạng `?room=XXXXXX` (tự điền khi mở link).
 - **Xử lý mất kết nối / Reconnect**: `playerId` lưu trong `sessionStorage`. Khi rớt mạng hoặc tải lại trang, server giữ chỗ **30 giây** và khôi phục nguyên trạng thái trận đấu khi kết nối lại.
+  Phòng không còn ai trực tuyến được giữ **10 phút**, nên chủ phòng có thể chuyển sang app khác để gửi mã mời.
 - **Emoji Reactions**: Gửi nhanh `❤️ 😂 🔥 🥺 👏 😜` bay nổi đồng bộ trên màn hình cả hai người.
 
 ### Game 1: Cờ Caro (Biến Thể Chặn 2 Đầu / Gomoku)
@@ -110,7 +111,7 @@ Vì Vercel Serverless không giữ kết nối WebSocket dài hạn cho Socket.I
    - **Start Command**: `npm start` (chạy `NODE_ENV=production tsx server.ts`).
    - **Environment Variables**:
      - `NODE_ENV=production`
-     - `CORS_ORIGIN=https://<ten-app-cua-ban>.vercel.app` (có thể nhập nhiều domain cách nhau bằng dấu phẩy).
+     - `CORS_ORIGIN=https://<ten-app-cua-ban>.vercel.app` (phải khớp domain đang mở, kể cả domain preview; có thể nhập nhiều domain cách nhau bằng dấu phẩy).
 3. Lấy URL public của backend sau khi deploy xong, ví dụ: `https://duoplay-api.onrender.com`.
 
 ### Bước B: Deploy Frontend (Vercel)

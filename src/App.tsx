@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ConnectionBanner } from './components/ConnectionBanner';
 import { FloatingReactions } from './components/FloatingReactions';
 import { Navbar } from './components/Navbar';
@@ -21,6 +21,12 @@ import { RoomHubPage } from './pages/RoomHubPage';
 const AppShell: React.FC = () => {
   const { room } = useSocket();
   const { backgroundUrl, mobileBackgroundUrl, trophyUrl } = useCustomAssets();
+
+  // Each screen starts at the top instead of inheriting the previous scroll position.
+  const screen = room ? room.game?.type ?? 'hub' : 'lobby';
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [screen]);
 
   const renderContent = () => {
     if (!room) {

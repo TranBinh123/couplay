@@ -1,4 +1,4 @@
-import { ArrowRight, Eye, Grid3X3, Heart, Plane, PlusCircle, Square, Users } from 'lucide-react';
+import { ArrowRight, Eye, Grid3X3, Heart, Loader2, Plane, PlusCircle, Square, Users } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { TrophyVisual } from '../components/TrophyVisual';
 import { useLanguage } from '../context/LanguageContext';
@@ -10,7 +10,7 @@ interface LobbyPageProps {
 
 export const LobbyPage: React.FC<LobbyPageProps> = ({ trophyUrl }) => {
   const { t } = useLanguage();
-  const { nickname, createRoom, joinRoom, connectionStatus } = useSocket();
+  const { nickname, createRoom, joinRoom } = useSocket();
 
   const [nameInput, setNameInput] = useState<string>(nickname);
   const [roomCodeInput, setRoomCodeInput] = useState<string>('');
@@ -37,7 +37,7 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ trophyUrl }) => {
     const res = await createRoom(trimmed);
     setSubmitting(null);
     if (!res.ok) {
-      setErrorMsg(t.errGeneric);
+      setErrorMsg(res.error === 'TIMEOUT' ? t.errTimeout : t.errGeneric);
     }
   };
 
@@ -61,16 +61,14 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ trophyUrl }) => {
     if (!res.ok) {
       if (res.error === 'NOT_FOUND') setErrorMsg(t.errNotFound);
       else if (res.error === 'ROOM_FULL') setErrorMsg(t.errRoomFull);
-      else setErrorMsg(t.errGeneric);
+      else setErrorMsg(res.error === 'TIMEOUT' ? t.errTimeout : t.errGeneric);
     }
   };
-
-  const isOffline = connectionStatus === 'disconnected';
 
   return (
     <main className="mx-auto max-w-5xl px-4 pb-24 pt-4 sm:px-6 sm:pb-16 sm:pt-10">
       {/* Frosted Hero Header */}
-      <section className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-white/85 bg-white/90 p-5 shadow-md backdrop-blur-md sm:flex-row sm:items-center sm:p-8">
+      <section className="animate-rise flex flex-col items-start justify-between gap-6 rounded-3xl border border-white/85 bg-white/90 p-5 shadow-md backdrop-blur-md sm:flex-row sm:items-center sm:p-8">
         <div className="max-w-2xl">
           <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-[#FFF2F4] px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-[#EF223C]">
             <Heart className="h-3.5 w-3.5 fill-[#EF223C]" />
@@ -90,7 +88,10 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ trophyUrl }) => {
       </section>
 
       {/* Nickname & Create/Join Cards */}
-      <section className="mt-4 rounded-3xl border border-white/85 bg-white/92 p-4 shadow-md backdrop-blur-md sm:mt-6 sm:p-7">
+      <section
+        className="animate-rise mt-4 rounded-3xl border border-white/85 bg-white/92 p-4 shadow-md backdrop-blur-md sm:mt-6 sm:p-7"
+        style={{ animationDelay: '60ms' }}
+      >
         <div className="max-w-md">
           <label
             htmlFor="nickname-input"
@@ -113,7 +114,10 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ trophyUrl }) => {
         </div>
 
         {errorMsg && (
-          <div className="mt-4 rounded-2xl border border-[#EF223C]/30 bg-[#FFF3F4] px-4 py-2.5 text-sm font-semibold text-[#EF223C]">
+          <div
+            role="alert"
+            className="animate-board-shake mt-4 rounded-2xl border border-[#EF223C]/30 bg-[#FFF3F4] px-4 py-2.5 text-sm font-semibold text-[#EF223C]"
+          >
             {errorMsg}
           </div>
         )}
@@ -136,11 +140,15 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ trophyUrl }) => {
 
             <button
               type="submit"
-              disabled={submitting !== null || isOffline}
+              disabled={submitting !== null}
               className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#FF354F] to-[#EF223C] px-5 py-3.5 text-sm font-extrabold text-white shadow-md transition-transform hover:scale-[1.01] disabled:opacity-50 cursor-pointer"
             >
-              <span>{t.createRoomBtn}</span>
-              <ArrowRight className="h-4 w-4" />
+              <span>{submitting === 'create' ? t.reconnecting : t.createRoomBtn}</span>
+              {submitting === 'create' ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <ArrowRight className="h-4 w-4" />
+              )}
             </button>
           </form>
 
@@ -172,18 +180,22 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ trophyUrl }) => {
 
             <button
               type="submit"
-              disabled={submitting !== null || isOffline}
+              disabled={submitting !== null}
               className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#111217] px-5 py-3.5 text-sm font-extrabold text-white shadow-sm transition-colors hover:bg-[#0B66FF] disabled:opacity-50 cursor-pointer"
             >
-              <span>{t.joinRoomBtn}</span>
-              <ArrowRight className="h-4 w-4" />
+              <span>{submitting === 'join' ? t.reconnecting : t.joinRoomBtn}</span>
+              {submitting === 'join' ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <ArrowRight className="h-4 w-4" />
+              )}
             </button>
           </form>
         </div>
       </section>
 
       {/* Games Catalog Preview */}
-      <section className="mt-7">
+      <section className="animate-rise mt-7" style={{ animationDelay: '120ms' }}>
         <div className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#0B66FF] to-[#1D82FF] px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-sm">
           <span>{t.gamesIncluded}</span>
         </div>

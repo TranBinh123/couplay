@@ -2,9 +2,13 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, loadEnv} from 'vite';
 
-export default defineConfig(() => {
+export default defineConfig(({command, mode}) => {
+  // Vercel only serves the static frontend: without a backend URL no room can ever connect.
+  if (command === 'build' && process.env.VERCEL && !loadEnv(mode, process.cwd()).VITE_SOCKET_URL) {
+    throw new Error('Missing VITE_SOCKET_URL: set it to the Socket.IO backend URL in Vercel, then redeploy.');
+  }
   return {
     plugins: [
       react(),

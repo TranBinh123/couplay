@@ -14,6 +14,7 @@ import { soundFx } from '../utils/soundFx';
 const PLAYER_ID_KEY = 'duoplay_player_id';
 const NICKNAME_KEY = 'duoplay_nickname';
 const ROOM_CODE_KEY = 'duoplay_active_room';
+const ROOM_REQUEST_TIMEOUT_MS = 15_000;
 
 function getOrCreatePlayerId(): string {
   let id = sessionStorage.getItem(PLAYER_ID_KEY);
@@ -55,7 +56,7 @@ interface SocketContextValue {
   room: Room | null;
   clockOffsetMs: number;
   reactions: EmojiReactionEvent[];
-  systemNotice: { type: 'partnerLeft' | 'partnerTimeout'; playerName?: string } | null;
+  systemNotice: { type: 'partnerLeft' | 'partnerTimeout' | 'roomLost'; playerName?: string } | null;
   clearSystemNotice: () => void;
   lastMistake: MistakeNotification | null;
   lastDotsCapture: DotsCaptureNotice | null;
@@ -96,7 +97,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [clockOffsetMs, setClockOffsetMs] = useState<number>(0);
   const [reactions, setReactions] = useState<EmojiReactionEvent[]>([]);
   const [systemNotice, setSystemNotice] = useState<{
-    type: 'partnerLeft' | 'partnerTimeout';
+    type: 'partnerLeft' | 'partnerTimeout' | 'roomLost';
     playerName?: string;
   } | null>(null);
   const [lastMistake, setLastMistake] = useState<MistakeNotification | null>(null);
@@ -122,6 +123,8 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       // Start with polling so the app remains connected if the WebSocket upgrade is rejected.
       // Socket.IO will still attempt to upgrade to WebSocket automatically.
       transports: ['polling', 'websocket'],
+      // If polling itself is blocked (proxy, CORS), try WebSocket instead of failing forever.
+      tryAllTransports: true,
       reconnection: true,
       reconnectionAttempts: Infinity,
       reconnectionDelay: 600,
@@ -145,6 +148,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             } else {
               sessionStorage.removeItem(ROOM_CODE_KEY);
               setRoom(null);
+              setSystemNotice({ type: 'roomLost' });
             }
           }
         );
@@ -165,9 +169,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     });
 
     socket.on('room:state', (nextRoom: Room) => {
-      if (nextRoom.game?.type === 'caro') {
-        syncClockFromServer(nextRoom.game.data.serverNow);
-      } else if (nextRoom.game?.type === 'quickEyes') {
+      if (nextRoom.game && 'serverNow' in nextRoom.game.data) {
         syncClockFromServer(nextRoom.game.data.serverNow);
       }
       sessionStorage.setItem(ROOM_CODE_KEY, nextRoom.code);
@@ -225,58 +227,42 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     };
   }, [playerId, syncClockFromServer]);
 
-  const createRoom = useCallback(
-    (name: string) =>
-      new Promise<{ ok: boolean; error?: string }>((resolve) => {
-        const socket = socketRef.current;
-        if (!socket || !socket.connected) {
-          resolve({ ok: false, error: 'GENERIC' });
-          return;
-        }
-        setNickname(name);
-        setSystemNotice(null);
-        socket.emit(
-          'room:create',
-          { playerId, playerName: name },
-          (res: { ok: boolean; room?: Room; error?: string }) => {
-            if (res.ok && res.room) {
-              sessionStorage.setItem(ROOM_CODE_KEY, res.room.code);
-              setRoom(res.room);
-              resolve({ ok: true });
-            } else {
-              resolve({ ok: false, error: res.error || 'GENERIC' });
-            }
-          }
-        );
-      }),
+  // Socket.IO queues the request while offline, so a tap during a cold start still goes through.
+  const requestRoom = useCallback(
+    async (
+      event: 'room:create' | 'room:join',
+      payload: { playerName: string; code?: string }
+    ): Promise<{ ok: boolean; error?: string }> => {
+      const socket = socketRef.current;
+      if (!socket) return { ok: false, error: 'GENERIC' };
+      setNickname(payload.playerName);
+      setSystemNotice(null);
+      // An explicit choice wins over the automatic rejoin of an older room.
+      sessionStorage.removeItem(ROOM_CODE_KEY);
+      try {
+        const res: { ok: boolean; room?: Room; error?: string } = await socket
+          .timeout(ROOM_REQUEST_TIMEOUT_MS)
+          .emitWithAck(event, { ...payload, playerId });
+        if (!res.ok || !res.room) return { ok: false, error: res.error || 'GENERIC' };
+        sessionStorage.setItem(ROOM_CODE_KEY, res.room.code);
+        setRoom(res.room);
+        return { ok: true };
+      } catch {
+        return { ok: false, error: 'TIMEOUT' };
+      }
+    },
     [playerId, setNickname]
+  );
+
+  const createRoom = useCallback(
+    (name: string) => requestRoom('room:create', { playerName: name }),
+    [requestRoom]
   );
 
   const joinRoom = useCallback(
     (code: string, name: string) =>
-      new Promise<{ ok: boolean; error?: string }>((resolve) => {
-        const socket = socketRef.current;
-        if (!socket || !socket.connected) {
-          resolve({ ok: false, error: 'GENERIC' });
-          return;
-        }
-        setNickname(name);
-        setSystemNotice(null);
-        socket.emit(
-          'room:join',
-          { code: code.trim().toUpperCase(), playerId, playerName: name },
-          (res: { ok: boolean; room?: Room; error?: string }) => {
-            if (res.ok && res.room) {
-              sessionStorage.setItem(ROOM_CODE_KEY, res.room.code);
-              setRoom(res.room);
-              resolve({ ok: true });
-            } else {
-              resolve({ ok: false, error: res.error || 'GENERIC' });
-            }
-          }
-        );
-      }),
-    [playerId, setNickname]
+      requestRoom('room:join', { code: code.trim().toUpperCase(), playerName: name }),
+    [requestRoom]
   );
 
   const leaveRoom = useCallback(() => {

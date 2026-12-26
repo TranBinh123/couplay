@@ -6,6 +6,8 @@
   --color-canvas: #DFE5EB;
   --color-ink: #111217;
   --color-accent: #EF223C;
+  /* Một đường cong chung cho mọi chuyển động giao diện */
+  --ease-ui: cubic-bezier(0.2, 0, 0, 1);
 }
 
 @layer base {
@@ -101,4 +103,67 @@
 
 .animate-float-reaction {
   animation: float-up-reaction 2.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ---------- Phản hồi khi bấm ---------- */
+button {
+  transition: color, background-color, border-color, box-shadow, opacity, transform, translate, scale;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-ui);
+}
+
+button:not(:disabled):active {
+  scale: 0.97;
+}
+
+:where(button, a):focus-visible {
+  outline: 3px solid #0B66FF;
+  outline-offset: 2px;
+}
+
+/* ---------- Xuất hiện ---------- */
+@keyframes rise-in {
+  from { transform: translateY(12px); opacity: 0; }
+}
+
+@keyframes drop-in {
+  from { transform: translateY(-12px); opacity: 0; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+@keyframes dialog-in {
+  from { transform: translateY(16px) scale(0.96); opacity: 0; }
+}
+
+@keyframes trophy-pop {
+  from { transform: scale(0.4) rotate(-12deg); opacity: 0; }
+}
+
+@keyframes tick {
+  from { transform: scale(1.2); }
+}
+
+@keyframes edge-draw {
+  from { stroke-dashoffset: 1; }
+}
+
+/* Dùng fill "backwards": hết animation thì không còn transform, nên không phá position: fixed bên trong */
+.animate-rise { animation: rise-in 0.3s var(--ease-ui) backwards; }
+.animate-drop { animation: drop-in 0.25s var(--ease-ui) backwards; }
+.animate-overlay { animation: fade-in 0.2s ease-out backwards; }
+.animate-dialog { animation: dialog-in 0.32s var(--ease-ui) backwards; }
+.animate-trophy { animation: trophy-pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.15s backwards; }
+.animate-tick { animation: tick 0.25s var(--ease-ui); }
+.animate-edge-draw { stroke-dasharray: 1; animation: edge-draw 0.2s var(--ease-ui); }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

@@ -1,4 +1,4 @@
-import { DEFAULT_ROOM_CONFIG, RECONNECT_GRACE_MS } from '../../shared/constants';
+import { DEFAULT_ROOM_CONFIG, EMPTY_ROOM_HOLD_MS, RECONNECT_GRACE_MS } from '../../shared/constants';
 import type { CaroConfig, DotsConfig, GameType, Player, QuickEyesConfig, Room, RoomConfig } from '../../shared/types';
 import {
   CARO_SIZES,
@@ -203,18 +203,27 @@ class RoomManager {
     const timerKey = `${code}:${player.id}`;
     this.clearGraceTimer(code, player.id);
 
-    const timer = setTimeout(() => {
+    const expire = () => {
       this.graceTimers.delete(timerKey);
       const currentRoom = this.rooms.get(code);
       if (!currentRoom) return;
       const target = currentRoom.players.find((p) => p.id === player.id);
       if (!target || target.connected) return;
 
+      // Nobody else needs the seat: keep the room and check again after another grace period.
+      if (
+        currentRoom.players.length === 1 &&
+        Date.now() - (target.disconnectedAt ?? 0) < EMPTY_ROOM_HOLD_MS
+      ) {
+        this.graceTimers.set(timerKey, setTimeout(expire, RECONNECT_GRACE_MS));
+        return;
+      }
+
       const updated = this.removePlayerFromRoom(code, player.id);
       onGraceExpired(updated, player.id, code);
-    }, RECONNECT_GRACE_MS);
+    };
 
-    this.graceTimers.set(timerKey, timer);
+    this.graceTimers.set(timerKey, setTimeout(expire, RECONNECT_GRACE_MS));
     return { room, player };
   }
 

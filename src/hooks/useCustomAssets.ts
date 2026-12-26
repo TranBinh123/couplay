@@ -15,7 +15,7 @@ export function useCustomAssets(): CustomAssets {
 
   useEffect(() => {
     let active = true;
-    const base = import.meta.env.VITE_SOCKET_URL || '';
+    const base = (import.meta.env.VITE_SOCKET_URL || '').replace(/\/+$/, '');
     fetch(`${base}/api/custom-assets`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data: Partial<CustomAssets> | null) => {

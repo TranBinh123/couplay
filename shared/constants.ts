@@ -19,6 +19,8 @@ export const THEME_COLORS = {
 export const REACTION_EMOJIS = ['❤️', '😂', '🔥', '🥺', '👏', '😜'] as const;
 
 export const RECONNECT_GRACE_MS = 30_000;
+/** An empty room survives this long, so a phone host can switch apps to send the invite. */
+export const EMPTY_ROOM_HOLD_MS = 10 * 60_000;
 
 export const CARO_SIZES: CaroSize[] = [3, 5, 10, 15];
 

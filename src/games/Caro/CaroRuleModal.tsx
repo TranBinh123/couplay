@@ -50,12 +50,12 @@ export const CaroRuleModal: React.FC<CaroRuleModalProps> = ({ open, onClose }) =
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-[#111217]/60 p-3 backdrop-blur-xs sm:p-4"
+      className="animate-overlay fixed inset-0 z-[60] flex items-center justify-center bg-[#111217]/60 p-3 backdrop-blur-xs sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="caro-rule-title"
     >
-      <div className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-lg flex-col rounded-2xl border border-[#111217]/15 bg-white p-4 shadow-xl sm:max-h-[calc(100dvh-2rem)] sm:p-6">
+      <div className="animate-dialog flex max-h-[calc(100dvh-1.5rem)] w-full max-w-lg flex-col rounded-2xl border border-[#111217]/15 bg-white p-4 shadow-xl sm:max-h-[calc(100dvh-2rem)] sm:p-6">
         <div className="flex shrink-0 items-start justify-between gap-4">
           <h2 id="caro-rule-title" className="text-lg font-bold text-[#111217] sm:text-xl">
             {t.caroRuleModalTitle}
